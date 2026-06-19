@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-05-27T00:00:00.000Z" agent="BA Spec Generator" version="21.0.0" type="device">
+  <diagram id="pack-exception-swimlane" name="Pack Exception Queue - Swim Lane">
+    <mxGraphModel dx="1800" dy="1400" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ===== SWIM LANE HEADERS ===== -->
+        <!-- Lane: Packer Station App -->
+        <mxCell id="lane1" value="Packer Station App" style="shape=swimlane;startSize=30;horizontal=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="2320" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- Lane: WMS Backend -->
+        <mxCell id="lane2" value="WMS Backend" style="shape=swimlane;startSize=30;horizontal=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="2320" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- Lane: Pack Exception Queue -->
+        <mxCell id="lane3" value="Pack Exception Queue (WebSocket)" style="shape=swimlane;startSize=30;horizontal=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="2320" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- Lane: Supervisor Web Console -->
+        <mxCell id="lane4" value="Supervisor Web Console" style="shape=swimlane;startSize=30;horizontal=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="620" width="2320" height="220" as="geometry" />
+        </mxCell>
+
+        <!-- Lane: Picker Mobile App -->
+        <mxCell id="lane5" value="Picker Mobile App" style="shape=swimlane;startSize=30;horizontal=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="840" width="2320" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- Lane: TMS / OMS -->
+        <mxCell id="lane6" value="TMS / OMS External" style="shape=swimlane;startSize=30;horizontal=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1020" width="2320" height="160" as="geometry" />
+        </mxCell>
+
+        <!-- ===== PHASE SEPARATORS ===== -->
+        <!-- Phase 1: Detection -->
+        <mxCell id="phase1" value="Phase 1: Exception Detection" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontStyle=5;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="80" y="10" width="400" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Phase 2: Triage -->
+        <mxCell id="phase2" value="Phase 2: Queue Triage" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontStyle=5;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="550" y="10" width="400" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Phase 3: Resolution -->
+        <mxCell id="phase3" value="Phase 3: Resolution Execution" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontStyle=5;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="10" width="500" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Phase 4: Verification -->
+        <mxCell id="phase4" value="Phase 4: Verification &amp; Close" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontStyle=5;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="1650" y="10" width="500" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- ===== PHASE 1: DETECTION NODES ===== -->
+
+        <!-- Packer: Scan item -->
+        <mxCell id="p1_scan" value="Packer scans&#xa;ISBN barcode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane1">
+          <mxGeometry x="80" y="50" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Packer: Detect anomaly -->
+        <mxCell id="p1_detect" value="Anomaly detected&#xa;(Damage / Mismatch /&#xa;Label Issue)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="lane1">
+          <mxGeometry x="240" y="40" width="160" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Packer: Report exception -->
+        <mxCell id="p1_report" value="Report Exception&#xa;via Station App" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane1">
+          <mxGeometry x="440" y="50" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- WMS: Lock unit + create exception -->
+        <mxCell id="p1_lock" value="Lock affected unit&#xa;+ Set order =&#xa;'repack_pending'" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="lane2">
+          <mxGeometry x="260" y="60" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- WMS: Push to queue -->
+        <mxCell id="p1_push" value="Create exception&#xa;record + Push&#xa;to Queue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="lane2">
+          <mxGeometry x="440" y="60" width="120" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Queue: Display exception -->
+        <mxCell id="p2_queue" value="Exception appears&#xa;in queue&#xa;(real-time WebSocket)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="lane3">
+          <mxGeometry x="550" y="50" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ===== PHASE 2: TRIAGE ===== -->
+
+        <!-- Supervisor: Review exception -->
+        <mxCell id="p2_review" value="Supervisor reviews&#xa;exception detail&#xa;(order, ISBN, stock)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="lane4">
+          <mxGeometry x="550" y="60" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Supervisor: Decision diamond -->
+        <mxCell id="p2_decide" value="Select Resolution" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" vertex="1" parent="lane4">
+          <mxGeometry x="780" y="50" width="140" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ===== PHASE 3: RESOLUTION PATHS ===== -->
+
+        <!-- Path A: Substitute -->
+        <mxCell id="p3_substitute" value="[Substitute]&#xa;Query stock →&#xa;Create Pick Tour →&#xa;Assign nearest picker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="lane2">
+          <mxGeometry x="1000" y="40" width="160" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Path B: Cancel Line -->
+        <mxCell id="p3_cancel" value="[Cancel Line]&#xa;Cancel order_line →&#xa;Recalc totals →&#xa;Trigger refund" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="lane2">
+          <mxGeometry x="1200" y="40" width="160" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Path C: Reassign -->
+        <mxCell id="p3_reassign" value="[Reassign]&#xa;Create Pick Tour →&#xa;Assign to closest&#xa;available picker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="lane2">
+          <mxGeometry x="1400" y="40" width="160" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Path D: Reprint Label -->
+        <mxCell id="p3_reprint" value="[Reprint Label]&#xa;Verify TMS data →&#xa;Generate label →&#xa;Send to printer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="lane2">
+          <mxGeometry x="1600" y="40" width="160" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Picker: Execute pick tour -->
+        <mxCell id="p3_picker" value="Receive tour →&#xa;Walk → Scan shelf →&#xa;Scan ISBN → Confirm" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="lane5">
+          <mxGeometry x="1100" y="50" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- TMS: Refund / Notify -->
+        <mxCell id="p3_oms" value="OMS: Process refund&#xa;+ Notify customer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="lane6">
+          <mxGeometry x="1200" y="50" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- TMS: Generate label -->
+        <mxCell id="p3_tms" value="TMS: Generate&#xa;shipping label (ZPL)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="lane6">
+          <mxGeometry x="1600" y="50" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== PHASE 4: VERIFICATION & CLOSE ===== -->
+
+        <!-- Packer: Confirm replacement -->
+        <mxCell id="p4_confirm" value="Packer scans&#xa;replacement /&#xa;new label → Confirm" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane1">
+          <mxGeometry x="1800" y="50" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- WMS: Close exception -->
+        <mxCell id="p4_close" value="Close exception&#xa;+ Update order status&#xa;+ Write audit log" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="lane2">
+          <mxGeometry x="1800" y="55" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Queue: Resolved -->
+        <mxCell id="p4_resolved" value="Exception status =&#xa;'resolved'&#xa;(broadcast to all clients)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="lane3">
+          <mxGeometry x="1800" y="50" width="170" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- End -->
+        <mxCell id="p4_end" value="Order resumes&#xa;packing / dispatch" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="lane1">
+          <mxGeometry x="2020" y="55" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== CARTONIZATION OVERRIDE (separate sub-flow) ===== -->
+        <!-- Note box -->
+        <mxCell id="note_carton" value="Case 4: Cartonization Override&#xa;(Packer self-service, no queue)&#xa;&#xa;Packer → [Override Carton] → Select size + reason&#xa;→ System logs to audit trail&#xa;→ Supervisor reviews post-hoc in Reports" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1210" width="380" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- ===== EDGES (connections) ===== -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="lane1" source="p1_scan" target="p1_detect">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;" edge="1" parent="lane1" source="p1_detect" target="p1_report">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

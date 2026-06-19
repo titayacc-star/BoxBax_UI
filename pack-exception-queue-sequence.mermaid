@@ -1,0 +1,177 @@
+%% Pack Exception Queue — Sequence Diagrams
+%% All 4 Exception Cases
+
+%% =============================================================
+%% Case 1A: Damaged Item → Substitute Resolution
+%% =============================================================
+
+sequenceDiagram
+    autonumber
+    participant Packer as Packer Station App
+    participant WMS as WMS Backend
+    participant Queue as Pack Exception Queue
+    participant Supervisor as Supervisor Console
+    participant PickerApp as Picker Mobile App
+    participant Picker as Picker
+
+    Note over Packer,Picker: Case 1A — Damaged Item → Substitute
+
+    Packer->>WMS: Report Damage (order_id, isbn, damage_desc)
+    WMS->>WMS: Lock damaged unit (unit_status = 'damaged_locked')
+    WMS->>WMS: Set order.status = 'repack_pending'
+    WMS->>Queue: Create exception (type: damaged)
+    Queue-->>Supervisor: WebSocket push: new exception
+    Supervisor->>Queue: Open exception detail
+    Queue-->>Supervisor: Display: order, isbn, stock availability
+    Supervisor->>WMS: Action: Substitute
+    WMS->>WMS: Query shelf_locations (same ISBN, available)
+    WMS->>WMS: Find nearest location with stock
+    WMS->>WMS: Create Pick Tour (single-stop)
+    WMS->>WMS: Assign to nearest picker (zone proximity)
+    WMS-->>PickerApp: WebSocket push: new urgent tour
+    Picker->>PickerApp: Open tour → walk → scan shelf → scan ISBN → confirm
+    PickerApp->>WMS: Pick event confirmed
+    Picker->>Packer: Deliver replacement book
+    Packer->>WMS: Scan replacement ISBN (validated)
+    WMS->>WMS: order.status = 'packing_in_progress'
+    WMS->>WMS: Close exception (resolution: substituted)
+    WMS-->>Supervisor: WebSocket: exception resolved
+    WMS-->>Packer: WebSocket: resume packing
+
+%% =============================================================
+%% Case 1B: Damaged Item → Cancel Line Resolution
+%% =============================================================
+
+sequenceDiagram
+    autonumber
+    participant Packer as Packer Station App
+    participant WMS as WMS Backend
+    participant Queue as Pack Exception Queue
+    participant Supervisor as Supervisor Console
+    participant OMS as OMS (Refund/Notify)
+
+    Note over Packer,OMS: Case 1B — Damaged Item → Cancel Line
+
+    Packer->>WMS: Report Damage (order_id, isbn)
+    WMS->>WMS: Lock unit + set order = 'repack_pending'
+    WMS->>Queue: Create exception (type: damaged)
+    Queue-->>Supervisor: WebSocket push: new exception
+    Supervisor->>Queue: Open exception (sees: 0 stock available)
+    Supervisor->>WMS: Action: Cancel Line
+    WMS->>WMS: order_lines.status = 'cancelled'
+    WMS->>WMS: Recalculate order totals
+    WMS->>OMS: Trigger refund for cancelled line
+    OMS->>OMS: Process refund + send customer notification
+    WMS->>WMS: Check remaining lines
+    alt Remaining lines exist
+        WMS->>WMS: order.status = 'packing_in_progress'
+        WMS-->>Packer: WebSocket: resume packing remaining items
+    else No remaining lines
+        WMS->>WMS: order.status = 'cancelled'
+    end
+    WMS->>WMS: Close exception (resolution: line_cancelled)
+    WMS-->>Supervisor: WebSocket: exception resolved
+
+%% =============================================================
+%% Case 2: Mis-pick → Reassign / Create New Pick
+%% =============================================================
+
+sequenceDiagram
+    autonumber
+    participant Packer as Packer Station App
+    participant WMS as WMS Backend
+    participant Queue as Pack Exception Queue
+    participant Supervisor as Supervisor Console
+    participant PickerApp as Picker Mobile App
+    participant Picker as Picker
+
+    Note over Packer,Picker: Case 2 — Mis-pick → Create New Pick
+
+    Packer->>WMS: Scan ISBN (barcode)
+    WMS->>WMS: Validate: scanned ISBN ≠ expected ISBN
+    WMS-->>Packer: Error tone + red banner "Mis-pick Detected"
+    WMS->>WMS: Block packing progression
+    WMS->>Queue: Create exception (type: mis_pick, expected vs actual ISBN)
+    Queue-->>Supervisor: WebSocket push: new exception (priority: high)
+    Supervisor->>Queue: Open mis-pick exception detail
+    Queue-->>Supervisor: Display: expected ISBN, actual ISBN, picker ID, pick location
+    Supervisor->>WMS: Action: Reassign / Create New Pick
+    WMS-->>Packer: Display: "Place mis-picked item in Return Tote [tote_id]"
+    Packer->>WMS: Scan clearance tote barcode (confirms placement)
+    WMS->>WMS: Record mis-picked item → clearance tote
+    WMS->>WMS: Flag original pick_event (accuracy_flag = 'mis_pick')
+    WMS->>WMS: Create new Pick Tour (correct ISBN, known location)
+    WMS->>WMS: Assign to nearest picker
+    WMS-->>PickerApp: WebSocket push: corrective tour
+    Picker->>PickerApp: Execute pick (scan-scan-confirm)
+    PickerApp->>WMS: Pick event confirmed
+    Picker->>Packer: Deliver correct book
+    Packer->>WMS: Scan correct ISBN (validated ✓)
+    WMS->>WMS: order.status = 'packing_in_progress'
+    WMS->>WMS: Close exception (resolution: repicked)
+    WMS-->>Supervisor: WebSocket: exception resolved
+
+%% =============================================================
+%% Case 3: Label / Manifest Issue → Reprint
+%% =============================================================
+
+sequenceDiagram
+    autonumber
+    participant Packer as Packer Station App
+    participant WMS as WMS Backend
+    participant Queue as Pack Exception Queue
+    participant Supervisor as Supervisor Console
+    participant TMS as TMS (Transport Mgmt)
+    participant Printer as Zebra Label Printer
+
+    Note over Packer,Printer: Case 3 — Label Issue → Reprint
+
+    Packer->>WMS: Report Label Issue (order_id, issue_desc)
+    WMS->>Queue: Create exception (type: label_issue)
+    Queue-->>Supervisor: WebSocket push: new exception
+    Supervisor->>TMS: Navigate: Shipping → Tracking Lookup (order_id)
+    TMS-->>Supervisor: Display: tracking#, carrier, address, status
+    alt Data is correct (physical label issue)
+        Supervisor->>WMS: Action: Reprint Shipping Label
+    else Data is incorrect
+        Supervisor->>TMS: Edit shipment record (correct address/carrier)
+        TMS-->>WMS: Shipment record updated
+        Supervisor->>WMS: Action: Reprint Shipping Label (with corrected data)
+    end
+    WMS->>TMS: Generate label (ZPL format)
+    TMS-->>WMS: Label data returned
+    WMS->>Printer: Send print job → target station printer
+    Printer-->>Packer: Label printed
+    Packer->>WMS: Confirm: label legible + barcode scans OK
+    WMS->>WMS: Close exception (resolution: label_reprinted/label_corrected)
+    WMS->>WMS: Log to label_print_log
+    WMS-->>Supervisor: WebSocket: exception resolved
+
+%% =============================================================
+%% Case 4: Cartonization Override (Packer-initiated, Supervisor post-hoc)
+%% =============================================================
+
+sequenceDiagram
+    autonumber
+    participant Packer as Packer Station App
+    participant WMS as WMS Backend
+    participant Supervisor as Supervisor Console
+
+    Note over Packer,Supervisor: Case 4 — Cartonization Override
+
+    WMS-->>Packer: Display recommended carton (e.g., "Carton B3 — Medium")
+    Packer->>Packer: Assess: carton size is inappropriate
+    Packer->>WMS: Click [Override Carton]
+    WMS-->>Packer: Display available carton sizes
+    Packer->>WMS: Select new carton + reason code
+    WMS->>WMS: Save to cartonization_overrides table
+    WMS->>WMS: Recalculate volumetric weight (if dims changed)
+    WMS->>WMS: Update shipment record
+    WMS-->>Packer: Confirm override → proceed with packing
+
+    Note over Supervisor: Post-hoc Review (later)
+    Supervisor->>WMS: Open Reports → Cartonization Overrides
+    WMS-->>Supervisor: Display: override list (filterable by date, packer, reason)
+    alt Override rate > 15% threshold
+        WMS-->>Supervisor: Alert: "High override rate — review algorithm params"
+    end

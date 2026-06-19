@@ -1,0 +1,4732 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Warehouse API",
+    "description": "Phase 1 — Login, Admin Manual Order Entry & Supervisor Console (ElysiaJS + SQLite). All endpoints are under `/api/v1`.",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "Auth",
+      "description": "Login, role selection, session management, navigation"
+    },
+    {
+      "name": "Admin",
+      "description": "Manual Order Entry — carriers, catalog lookup, create order"
+    },
+    {
+      "name": "Dashboard",
+      "description": "Daily Operations KPI tiles"
+    },
+    {
+      "name": "Supervisor · Orders",
+      "description": "Orders Inbox + read-only Order Detail"
+    },
+    {
+      "name": "Supervisor · Waves",
+      "description": "Wave Builder, Approve/Reject, Detail, Board, Wave Windows"
+    },
+    {
+      "name": "Supervisor · Routing",
+      "description": "Routing Strategy selection and tuning"
+    },
+    {
+      "name": "Supervisor · Shipping",
+      "description": "Daily Manifest build and sign-off"
+    },
+    {
+      "name": "Supervisor · Master Data",
+      "description": "Read-only Books, Shelves, Cartons, Totes + reference data"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "session_id returned by POST /auth/login"
+      }
+    },
+    "schemas": {}
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": [
+          "System"
+        ],
+        "summary": "Health check",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "session_id": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "type": "string"
+                    },
+                    "user": {
+                      "type": "object",
+                      "required": [
+                        "user_id",
+                        "display_name",
+                        "ad_username"
+                      ],
+                      "properties": {
+                        "user_id": {
+                          "type": "string"
+                        },
+                        "display_name": {
+                          "type": "string"
+                        },
+                        "ad_username": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "role_code",
+                          "role_name"
+                        ],
+                        "properties": {
+                          "role_code": {
+                            "type": "string"
+                          },
+                          "role_name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "active_role": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "session_id",
+                    "expires_at",
+                    "user",
+                    "roles",
+                    "active_role"
+                  ]
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "session_id": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "type": "string"
+                    },
+                    "user": {
+                      "type": "object",
+                      "required": [
+                        "user_id",
+                        "display_name",
+                        "ad_username"
+                      ],
+                      "properties": {
+                        "user_id": {
+                          "type": "string"
+                        },
+                        "display_name": {
+                          "type": "string"
+                        },
+                        "ad_username": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "role_code",
+                          "role_name"
+                        ],
+                        "properties": {
+                          "role_code": {
+                            "type": "string"
+                          },
+                          "role_name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "active_role": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "session_id",
+                    "expires_at",
+                    "user",
+                    "roles",
+                    "active_role"
+                  ]
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "session_id": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "type": "string"
+                    },
+                    "user": {
+                      "type": "object",
+                      "required": [
+                        "user_id",
+                        "display_name",
+                        "ad_username"
+                      ],
+                      "properties": {
+                        "user_id": {
+                          "type": "string"
+                        },
+                        "display_name": {
+                          "type": "string"
+                        },
+                        "ad_username": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "role_code",
+                          "role_name"
+                        ],
+                        "properties": {
+                          "role_code": {
+                            "type": "string"
+                          },
+                          "role_name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "active_role": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "session_id",
+                    "expires_at",
+                    "user",
+                    "roles",
+                    "active_role"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postApiV1AuthLogin",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Login with AD credentials",
+        "description": "VPN-gated (send `X-VPN-Verified: true`). Optional device binding via `device_code`. Returns a session token and the assigned role cards.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "description": "AD username",
+                    "examples": [
+                      "jdoe"
+                    ],
+                    "type": "string"
+                  },
+                  "password": {
+                    "examples": [
+                      "Password123!"
+                    ],
+                    "type": "string"
+                  },
+                  "device_code": {
+                    "description": "Optional device binding",
+                    "examples": [
+                      "HH-014"
+                    ],
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "description": "AD username",
+                    "examples": [
+                      "jdoe"
+                    ],
+                    "type": "string"
+                  },
+                  "password": {
+                    "examples": [
+                      "Password123!"
+                    ],
+                    "type": "string"
+                  },
+                  "device_code": {
+                    "description": "Optional device binding",
+                    "examples": [
+                      "HH-014"
+                    ],
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "description": "AD username",
+                    "examples": [
+                      "jdoe"
+                    ],
+                    "type": "string"
+                  },
+                  "password": {
+                    "examples": [
+                      "Password123!"
+                    ],
+                    "type": "string"
+                  },
+                  "device_code": {
+                    "description": "Optional device binding",
+                    "examples": [
+                      "HH-014"
+                    ],
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/roles": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "role_code",
+                          "role_name"
+                        ],
+                        "properties": {
+                          "role_code": {
+                            "type": "string"
+                          },
+                          "role_name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "active_role": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "roles",
+                    "active_role"
+                  ]
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "role_code",
+                          "role_name"
+                        ],
+                        "properties": {
+                          "role_code": {
+                            "type": "string"
+                          },
+                          "role_name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "active_role": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "roles",
+                    "active_role"
+                  ]
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "role_code",
+                          "role_name"
+                        ],
+                        "properties": {
+                          "role_code": {
+                            "type": "string"
+                          },
+                          "role_name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "active_role": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "roles",
+                    "active_role"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getApiV1AuthRoles",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "List assigned roles",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/select-role": {
+      "post": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "active_role": {
+                      "type": "string"
+                    },
+                    "redirect": {
+                      "type": "object",
+                      "required": [
+                        "surface",
+                        "path"
+                      ],
+                      "properties": {
+                        "surface": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "active_role",
+                    "redirect"
+                  ]
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "active_role": {
+                      "type": "string"
+                    },
+                    "redirect": {
+                      "type": "object",
+                      "required": [
+                        "surface",
+                        "path"
+                      ],
+                      "properties": {
+                        "surface": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "active_role",
+                    "redirect"
+                  ]
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "active_role": {
+                      "type": "string"
+                    },
+                    "redirect": {
+                      "type": "object",
+                      "required": [
+                        "surface",
+                        "path"
+                      ],
+                      "properties": {
+                        "surface": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "active_role",
+                    "redirect"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postApiV1AuthSelect-role",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Select active role",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role_code": {
+                    "examples": [
+                      "picker"
+                    ],
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role_code": {
+                    "examples": [
+                      "picker"
+                    ],
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role_code": {
+                    "examples": [
+                      "picker"
+                    ],
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/switch-role": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "active_role": {
+                      "type": "null"
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "role_code",
+                          "role_name"
+                        ],
+                        "properties": {
+                          "role_code": {
+                            "type": "string"
+                          },
+                          "role_name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "active_role",
+                    "roles"
+                  ]
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "active_role": {
+                      "type": "null"
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "role_code",
+                          "role_name"
+                        ],
+                        "properties": {
+                          "role_code": {
+                            "type": "string"
+                          },
+                          "role_name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "active_role",
+                    "roles"
+                  ]
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "active_role": {
+                      "type": "null"
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "role_code",
+                          "role_name"
+                        ],
+                        "properties": {
+                          "role_code": {
+                            "type": "string"
+                          },
+                          "role_name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "active_role",
+                    "roles"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postApiV1AuthSwitch-role",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Clear active role (back to role picker)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "redirect": {
+                      "type": "object",
+                      "required": [
+                        "surface",
+                        "path"
+                      ],
+                      "properties": {
+                        "surface": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "redirect"
+                  ]
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "redirect": {
+                      "type": "object",
+                      "required": [
+                        "surface",
+                        "path"
+                      ],
+                      "properties": {
+                        "surface": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "redirect"
+                  ]
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "redirect": {
+                      "type": "object",
+                      "required": [
+                        "surface",
+                        "path"
+                      ],
+                      "properties": {
+                        "surface": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "redirect"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postApiV1AuthLogout",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Logout and invalidate session",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/session": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "session_id": {
+                      "type": "string"
+                    },
+                    "user": {
+                      "type": "object",
+                      "required": [
+                        "user_id",
+                        "display_name"
+                      ],
+                      "properties": {
+                        "user_id": {
+                          "type": "string"
+                        },
+                        "display_name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "active_role": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "vpn_verified": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "session_id",
+                    "user",
+                    "active_role",
+                    "vpn_verified",
+                    "status",
+                    "expires_at"
+                  ]
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "session_id": {
+                      "type": "string"
+                    },
+                    "user": {
+                      "type": "object",
+                      "required": [
+                        "user_id",
+                        "display_name"
+                      ],
+                      "properties": {
+                        "user_id": {
+                          "type": "string"
+                        },
+                        "display_name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "active_role": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "vpn_verified": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "session_id",
+                    "user",
+                    "active_role",
+                    "vpn_verified",
+                    "status",
+                    "expires_at"
+                  ]
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "session_id": {
+                      "type": "string"
+                    },
+                    "user": {
+                      "type": "object",
+                      "required": [
+                        "user_id",
+                        "display_name"
+                      ],
+                      "properties": {
+                        "user_id": {
+                          "type": "string"
+                        },
+                        "display_name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "active_role": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "vpn_verified": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "session_id",
+                    "user",
+                    "active_role",
+                    "vpn_verified",
+                    "status",
+                    "expires_at"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getApiV1AuthSession",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Current session state (route guard)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/carriers": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "carriers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "carrier_id",
+                          "carrier_code",
+                          "carrier_name"
+                        ],
+                        "properties": {
+                          "carrier_id": {
+                            "type": "string"
+                          },
+                          "carrier_code": {
+                            "type": "string"
+                          },
+                          "carrier_name": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "carriers"
+                  ]
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "carriers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "carrier_id",
+                          "carrier_code",
+                          "carrier_name"
+                        ],
+                        "properties": {
+                          "carrier_id": {
+                            "type": "string"
+                          },
+                          "carrier_code": {
+                            "type": "string"
+                          },
+                          "carrier_name": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "carriers"
+                  ]
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "carriers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "carrier_id",
+                          "carrier_code",
+                          "carrier_name"
+                        ],
+                        "properties": {
+                          "carrier_id": {
+                            "type": "string"
+                          },
+                          "carrier_code": {
+                            "type": "string"
+                          },
+                          "carrier_name": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "carriers"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getApiV1AdminCarriers",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "List active carriers",
+        "description": "Active carriers for the Add Order carrier dropdown. Admin role required.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/books/{isbn13}": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Checksum-valid ISBN-13",
+            "examples": [
+              "9780132350884"
+            ],
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "isbn13",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "isbn13": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "unit_price": {
+                      "type": "string"
+                    },
+                    "is_active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "isbn13",
+                    "title",
+                    "unit_price",
+                    "is_active"
+                  ]
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "isbn13": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "unit_price": {
+                      "type": "string"
+                    },
+                    "is_active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "isbn13",
+                    "title",
+                    "unit_price",
+                    "is_active"
+                  ]
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "isbn13": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "unit_price": {
+                      "type": "string"
+                    },
+                    "is_active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "isbn13",
+                    "title",
+                    "unit_price",
+                    "is_active"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getApiV1AdminBooksByIsbn13",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Look up a catalog title by ISBN-13",
+        "description": "Auto-fills order-line title and unit price. Admin role required (AC 4).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/orders": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Partial, case-insensitive customer-name match",
+            "examples": [
+              "somchai"
+            ],
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "description": "Created date lower bound (inclusive), YYYY-MM-DD or ISO 8601",
+            "examples": [
+              "2026-05-01"
+            ],
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "created_from",
+            "required": false
+          },
+          {
+            "description": "Created date upper bound (inclusive), YYYY-MM-DD or ISO 8601",
+            "examples": [
+              "2026-05-17"
+            ],
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "created_to",
+            "required": false
+          },
+          {
+            "description": "Optional order status filter",
+            "examples": [
+              "released"
+            ],
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          },
+          {
+            "description": "1-based page number",
+            "examples": [
+              1
+            ],
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "description": "1-based page number",
+                  "examples": [
+                    1
+                  ],
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "description": "Page size (default 20, max 100)",
+            "examples": [
+              20
+            ],
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "description": "Page size (default 20, max 100)",
+                  "examples": [
+                    20
+                  ],
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "order_id",
+                          "order_number",
+                          "customer_name",
+                          "carrier_name",
+                          "status",
+                          "line_count",
+                          "order_total",
+                          "created_at"
+                        ],
+                        "properties": {
+                          "order_id": {
+                            "type": "string"
+                          },
+                          "order_number": {
+                            "type": "string"
+                          },
+                          "customer_name": {
+                            "type": "string"
+                          },
+                          "carrier_name": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "line_count": {
+                            "anyOf": [
+                              {
+                                "format": "integer",
+                                "default": 0,
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer"
+                              }
+                            ]
+                          },
+                          "order_total": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "page": {
+                      "anyOf": [
+                        {
+                          "format": "integer",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "limit": {
+                      "anyOf": [
+                        {
+                          "format": "integer",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "total": {
+                      "anyOf": [
+                        {
+                          "format": "integer",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page",
+                    "limit",
+                    "total"
+                  ]
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "order_id",
+                          "order_number",
+                          "customer_name",
+                          "carrier_name",
+                          "status",
+                          "line_count",
+                          "order_total",
+                          "created_at"
+                        ],
+                        "properties": {
+                          "order_id": {
+                            "type": "string"
+                          },
+                          "order_number": {
+                            "type": "string"
+                          },
+                          "customer_name": {
+                            "type": "string"
+                          },
+                          "carrier_name": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "line_count": {
+                            "anyOf": [
+                              {
+                                "format": "integer",
+                                "default": 0,
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer"
+                              }
+                            ]
+                          },
+                          "order_total": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "page": {
+                      "anyOf": [
+                        {
+                          "format": "integer",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "limit": {
+                      "anyOf": [
+                        {
+                          "format": "integer",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "total": {
+                      "anyOf": [
+                        {
+                          "format": "integer",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page",
+                    "limit",
+                    "total"
+                  ]
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "order_id",
+                          "order_number",
+                          "customer_name",
+                          "carrier_name",
+                          "status",
+                          "line_count",
+                          "order_total",
+                          "created_at"
+                        ],
+                        "properties": {
+                          "order_id": {
+                            "type": "string"
+                          },
+                          "order_number": {
+                            "type": "string"
+                          },
+                          "customer_name": {
+                            "type": "string"
+                          },
+                          "carrier_name": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "line_count": {
+                            "anyOf": [
+                              {
+                                "format": "integer",
+                                "default": 0,
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer"
+                              }
+                            ]
+                          },
+                          "order_total": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "page": {
+                      "anyOf": [
+                        {
+                          "format": "integer",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "limit": {
+                      "anyOf": [
+                        {
+                          "format": "integer",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "total": {
+                      "anyOf": [
+                        {
+                          "format": "integer",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page",
+                    "limit",
+                    "total"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getApiV1AdminOrders",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "List orders for the Orders inbox",
+        "description": "Lists persisted orders for the Orders list screen with optional customer-name search and created-date range. This is the reload path so created orders persist across logout/refresh. Admin role required (§3.4).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {
+                      "type": "string"
+                    },
+                    "order_number": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "sales_channel": {
+                      "type": "string"
+                    },
+                    "customer": {
+                      "type": "object",
+                      "required": [
+                        "customer_id",
+                        "customer_name",
+                        "phone",
+                        "email"
+                      ],
+                      "properties": {
+                        "customer_id": {
+                          "type": "string"
+                        },
+                        "customer_name": {
+                          "type": "string"
+                        },
+                        "phone": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "shipping_address": {
+                      "type": "string"
+                    },
+                    "carrier_id": {
+                      "type": "string"
+                    },
+                    "payment_method": {
+                      "type": "string"
+                    },
+                    "payment_status": {
+                      "type": "string"
+                    },
+                    "line_count": {
+                      "anyOf": [
+                        {
+                          "format": "integer",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "order_total": {
+                      "type": "string"
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "order_line_id",
+                          "line_number",
+                          "isbn13",
+                          "title",
+                          "unit_price",
+                          "qty",
+                          "line_subtotal",
+                          "status"
+                        ],
+                        "properties": {
+                          "order_line_id": {
+                            "type": "string"
+                          },
+                          "line_number": {
+                            "anyOf": [
+                              {
+                                "format": "integer",
+                                "default": 0,
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer"
+                              }
+                            ]
+                          },
+                          "isbn13": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "unit_price": {
+                            "type": "string"
+                          },
+                          "qty": {
+                            "anyOf": [
+                              {
+                                "format": "integer",
+                                "default": 0,
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer"
+                              }
+                            ]
+                          },
+                          "line_subtotal": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "released_at": {
+                      "type": "string"
+                    },
+                    "created_by": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "order_id",
+                    "order_number",
+                    "status",
+                    "sales_channel",
+                    "customer",
+                    "shipping_address",
+                    "carrier_id",
+                    "payment_method",
+                    "payment_status",
+                    "line_count",
+                    "order_total",
+                    "lines",
+                    "released_at",
+                    "created_by",
+                    "created_at"
+                  ]
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {
+                      "type": "string"
+                    },
+                    "order_number": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "sales_channel": {
+                      "type": "string"
+                    },
+                    "customer": {
+                      "type": "object",
+                      "required": [
+                        "customer_id",
+                        "customer_name",
+                        "phone",
+                        "email"
+                      ],
+                      "properties": {
+                        "customer_id": {
+                          "type": "string"
+                        },
+                        "customer_name": {
+                          "type": "string"
+                        },
+                        "phone": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "shipping_address": {
+                      "type": "string"
+                    },
+                    "carrier_id": {
+                      "type": "string"
+                    },
+                    "payment_method": {
+                      "type": "string"
+                    },
+                    "payment_status": {
+                      "type": "string"
+                    },
+                    "line_count": {
+                      "anyOf": [
+                        {
+                          "format": "integer",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "order_total": {
+                      "type": "string"
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "order_line_id",
+                          "line_number",
+                          "isbn13",
+                          "title",
+                          "unit_price",
+                          "qty",
+                          "line_subtotal",
+                          "status"
+                        ],
+                        "properties": {
+                          "order_line_id": {
+                            "type": "string"
+                          },
+                          "line_number": {
+                            "anyOf": [
+                              {
+                                "format": "integer",
+                                "default": 0,
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer"
+                              }
+                            ]
+                          },
+                          "isbn13": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "unit_price": {
+                            "type": "string"
+                          },
+                          "qty": {
+                            "anyOf": [
+                              {
+                                "format": "integer",
+                                "default": 0,
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer"
+                              }
+                            ]
+                          },
+                          "line_subtotal": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "released_at": {
+                      "type": "string"
+                    },
+                    "created_by": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "order_id",
+                    "order_number",
+                    "status",
+                    "sales_channel",
+                    "customer",
+                    "shipping_address",
+                    "carrier_id",
+                    "payment_method",
+                    "payment_status",
+                    "line_count",
+                    "order_total",
+                    "lines",
+                    "released_at",
+                    "created_by",
+                    "created_at"
+                  ]
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {
+                      "type": "string"
+                    },
+                    "order_number": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "sales_channel": {
+                      "type": "string"
+                    },
+                    "customer": {
+                      "type": "object",
+                      "required": [
+                        "customer_id",
+                        "customer_name",
+                        "phone",
+                        "email"
+                      ],
+                      "properties": {
+                        "customer_id": {
+                          "type": "string"
+                        },
+                        "customer_name": {
+                          "type": "string"
+                        },
+                        "phone": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "shipping_address": {
+                      "type": "string"
+                    },
+                    "carrier_id": {
+                      "type": "string"
+                    },
+                    "payment_method": {
+                      "type": "string"
+                    },
+                    "payment_status": {
+                      "type": "string"
+                    },
+                    "line_count": {
+                      "anyOf": [
+                        {
+                          "format": "integer",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "order_total": {
+                      "type": "string"
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "order_line_id",
+                          "line_number",
+                          "isbn13",
+                          "title",
+                          "unit_price",
+                          "qty",
+                          "line_subtotal",
+                          "status"
+                        ],
+                        "properties": {
+                          "order_line_id": {
+                            "type": "string"
+                          },
+                          "line_number": {
+                            "anyOf": [
+                              {
+                                "format": "integer",
+                                "default": 0,
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer"
+                              }
+                            ]
+                          },
+                          "isbn13": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "unit_price": {
+                            "type": "string"
+                          },
+                          "qty": {
+                            "anyOf": [
+                              {
+                                "format": "integer",
+                                "default": 0,
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer"
+                              }
+                            ]
+                          },
+                          "line_subtotal": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "released_at": {
+                      "type": "string"
+                    },
+                    "created_by": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "order_id",
+                    "order_number",
+                    "status",
+                    "sales_channel",
+                    "customer",
+                    "shipping_address",
+                    "carrier_id",
+                    "payment_method",
+                    "payment_status",
+                    "line_count",
+                    "order_total",
+                    "lines",
+                    "released_at",
+                    "created_by",
+                    "created_at"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postApiV1AdminOrders",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Create a manual order",
+        "description": "Validates the form, persists the order and its lines in `released` status, writes an `order_created` audit row, and surfaces the order to the Supervisor inbox. Admin role required (AC 3/6/9).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "customer": {
+                    "type": "object",
+                    "properties": {
+                      "customer_name": {
+                        "examples": [
+                          "Somchai Prasert"
+                        ],
+                        "type": "string"
+                      },
+                      "phone": {
+                        "examples": [
+                          "0812345678"
+                        ],
+                        "type": "string"
+                      },
+                      "email": {
+                        "examples": [
+                          "somchai@example.com"
+                        ],
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "shipping_address": {
+                    "examples": [
+                      "199/22 Sukhumvit Rd, Khlong Toei, Bangkok 10110"
+                    ],
+                    "type": "string"
+                  },
+                  "carrier_id": {
+                    "description": "Active carrier_id from GET /admin/carriers",
+                    "examples": [
+                      1
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "integer",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "description": "Active carrier_id from GET /admin/carriers",
+                        "examples": [
+                          1
+                        ],
+                        "type": "integer"
+                      }
+                    ]
+                  },
+                  "payment_method": {
+                    "description": "credit_card | bank_transfer | cod",
+                    "examples": [
+                      "cod"
+                    ],
+                    "type": "string"
+                  },
+                  "payment_status": {
+                    "description": "paid | cod",
+                    "examples": [
+                      "cod"
+                    ],
+                    "type": "string"
+                  },
+                  "lines": {
+                    "description": "At least one order line (AC 3)",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "isbn13": {
+                          "examples": [
+                            "9780132350884"
+                          ],
+                          "type": "string"
+                        },
+                        "qty": {
+                          "examples": [
+                            2
+                          ],
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "examples": [
+                                2
+                              ],
+                              "type": "integer"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "customer": {
+                    "type": "object",
+                    "properties": {
+                      "customer_name": {
+                        "examples": [
+                          "Somchai Prasert"
+                        ],
+                        "type": "string"
+                      },
+                      "phone": {
+                        "examples": [
+                          "0812345678"
+                        ],
+                        "type": "string"
+                      },
+                      "email": {
+                        "examples": [
+                          "somchai@example.com"
+                        ],
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "shipping_address": {
+                    "examples": [
+                      "199/22 Sukhumvit Rd, Khlong Toei, Bangkok 10110"
+                    ],
+                    "type": "string"
+                  },
+                  "carrier_id": {
+                    "description": "Active carrier_id from GET /admin/carriers",
+                    "examples": [
+                      1
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "integer",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "description": "Active carrier_id from GET /admin/carriers",
+                        "examples": [
+                          1
+                        ],
+                        "type": "integer"
+                      }
+                    ]
+                  },
+                  "payment_method": {
+                    "description": "credit_card | bank_transfer | cod",
+                    "examples": [
+                      "cod"
+                    ],
+                    "type": "string"
+                  },
+                  "payment_status": {
+                    "description": "paid | cod",
+                    "examples": [
+                      "cod"
+                    ],
+                    "type": "string"
+                  },
+                  "lines": {
+                    "description": "At least one order line (AC 3)",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "isbn13": {
+                          "examples": [
+                            "9780132350884"
+                          ],
+                          "type": "string"
+                        },
+                        "qty": {
+                          "examples": [
+                            2
+                          ],
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "examples": [
+                                2
+                              ],
+                              "type": "integer"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "customer": {
+                    "type": "object",
+                    "properties": {
+                      "customer_name": {
+                        "examples": [
+                          "Somchai Prasert"
+                        ],
+                        "type": "string"
+                      },
+                      "phone": {
+                        "examples": [
+                          "0812345678"
+                        ],
+                        "type": "string"
+                      },
+                      "email": {
+                        "examples": [
+                          "somchai@example.com"
+                        ],
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "shipping_address": {
+                    "examples": [
+                      "199/22 Sukhumvit Rd, Khlong Toei, Bangkok 10110"
+                    ],
+                    "type": "string"
+                  },
+                  "carrier_id": {
+                    "description": "Active carrier_id from GET /admin/carriers",
+                    "examples": [
+                      1
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "integer",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "description": "Active carrier_id from GET /admin/carriers",
+                        "examples": [
+                          1
+                        ],
+                        "type": "integer"
+                      }
+                    ]
+                  },
+                  "payment_method": {
+                    "description": "credit_card | bank_transfer | cod",
+                    "examples": [
+                      "cod"
+                    ],
+                    "type": "string"
+                  },
+                  "payment_status": {
+                    "description": "paid | cod",
+                    "examples": [
+                      "cod"
+                    ],
+                    "type": "string"
+                  },
+                  "lines": {
+                    "description": "At least one order line (AC 3)",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "isbn13": {
+                          "examples": [
+                            "9780132350884"
+                          ],
+                          "type": "string"
+                        },
+                        "qty": {
+                          "examples": [
+                            2
+                          ],
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "examples": [
+                                2
+                              ],
+                              "type": "integer"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "getApiV1AuthMe",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Profile + Phase 1 navigation entitlements",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/dashboard/kpis": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "as_of": {
+                      "type": "string"
+                    },
+                    "tiles": {
+                      "type": "object",
+                      "required": [
+                        "orders_today",
+                        "waves_in_flight",
+                        "tours_in_progress",
+                        "packed_cartons",
+                        "ready_to_dispatch"
+                      ],
+                      "properties": {
+                        "orders_today": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "waves_in_flight": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "tours_in_progress": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "packed_cartons": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "ready_to_dispatch": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "as_of",
+                    "tiles"
+                  ]
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "as_of": {
+                      "type": "string"
+                    },
+                    "tiles": {
+                      "type": "object",
+                      "required": [
+                        "orders_today",
+                        "waves_in_flight",
+                        "tours_in_progress",
+                        "packed_cartons",
+                        "ready_to_dispatch"
+                      ],
+                      "properties": {
+                        "orders_today": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "waves_in_flight": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "tours_in_progress": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "packed_cartons": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "ready_to_dispatch": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "as_of",
+                    "tiles"
+                  ]
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "as_of": {
+                      "type": "string"
+                    },
+                    "tiles": {
+                      "type": "object",
+                      "required": [
+                        "orders_today",
+                        "waves_in_flight",
+                        "tours_in_progress",
+                        "packed_cartons",
+                        "ready_to_dispatch"
+                      ],
+                      "properties": {
+                        "orders_today": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "waves_in_flight": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "tours_in_progress": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "packed_cartons": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "ready_to_dispatch": {
+                          "anyOf": [
+                            {
+                              "format": "integer",
+                              "default": 0,
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "as_of",
+                    "tiles"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getApiV1DashboardKpis",
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Daily Operations KPI tiles",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/orders": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Filter rail — status",
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "released",
+                  "type": "string"
+                },
+                {
+                  "const": "picking",
+                  "type": "string"
+                },
+                {
+                  "const": "packed",
+                  "type": "string"
+                },
+                {
+                  "const": "shipped",
+                  "type": "string"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          },
+          {
+            "description": "Filter rail — released_at date range (YYYY-MM-DD)",
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "date_from",
+            "required": false
+          },
+          {
+            "description": "Filter rail — released_at date range (YYYY-MM-DD)",
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "date_to",
+            "required": false
+          },
+          {
+            "description": "`-` prefix = descending",
+            "schema": {
+              "type": "string",
+              "default": "-released_at"
+            },
+            "in": "query",
+            "name": "sort",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "minimum": 1,
+                  "default": 1,
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25,
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "page_size",
+            "required": false
+          }
+        ],
+        "operationId": "getApiV1Orders",
+        "tags": [
+          "Supervisor · Orders"
+        ],
+        "summary": "Orders Inbox (released/picking/packed/shipped)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      },
+      "post": {
+        "operationId": "postApiV1Orders",
+        "tags": [
+          "Supervisor · Orders"
+        ],
+        "summary": "Read-only in Phase 1 → 405",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/orders/{order_id}": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Order identifier (BIGINT)",
+            "examples": [
+              10001
+            ],
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "description": "Order identifier (BIGINT)",
+                  "examples": [
+                    10001
+                  ],
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "path",
+            "name": "order_id",
+            "required": true
+          }
+        ],
+        "operationId": "getApiV1OrdersByOrder_id",
+        "tags": [
+          "Supervisor · Orders"
+        ],
+        "summary": "Read-only Order Detail",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/waves/candidates": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "carrier_id",
+            "required": false
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "wave_window_id",
+            "required": false
+          }
+        ],
+        "operationId": "getApiV1WavesCandidates",
+        "tags": [
+          "Supervisor · Waves"
+        ],
+        "summary": "Wave Builder candidates grouped by carrier cut-off",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/waves/board": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Search wave number, status, or assigned picker (AC 16)",
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "building",
+                  "type": "string"
+                },
+                {
+                  "const": "picking",
+                  "type": "string"
+                },
+                {
+                  "const": "packing",
+                  "type": "string"
+                },
+                {
+                  "const": "complete",
+                  "type": "string"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          },
+          {
+            "description": "Column filter by assigned picker",
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "description": "Column filter by assigned picker",
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "picker_id",
+            "required": false
+          }
+        ],
+        "operationId": "getApiV1WavesBoard",
+        "tags": [
+          "Supervisor · Waves"
+        ],
+        "summary": "Wave Board Kanban (search + column filters)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/waves/board/stream": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Search wave number, status, or assigned picker (AC 16)",
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "building",
+                  "type": "string"
+                },
+                {
+                  "const": "picking",
+                  "type": "string"
+                },
+                {
+                  "const": "packing",
+                  "type": "string"
+                },
+                {
+                  "const": "complete",
+                  "type": "string"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          },
+          {
+            "description": "Column filter by assigned picker",
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "description": "Column filter by assigned picker",
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "picker_id",
+            "required": false
+          }
+        ],
+        "operationId": "getApiV1WavesBoardStream",
+        "tags": [
+          "Supervisor · Waves"
+        ],
+        "summary": "Wave Board real-time stream (SSE)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/wave-windows": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "carrier_id",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query",
+            "name": "is_active",
+            "required": false
+          }
+        ],
+        "operationId": "getApiV1Wave-windows",
+        "tags": [
+          "Supervisor · Waves"
+        ],
+        "summary": "Wave Windows (read-only)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      },
+      "post": {
+        "operationId": "postApiV1Wave-windows",
+        "tags": [
+          "Supervisor · Waves"
+        ],
+        "summary": "Read-only → 405",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      },
+      "put": {
+        "operationId": "putApiV1Wave-windows",
+        "tags": [
+          "Supervisor · Waves"
+        ],
+        "summary": "Read-only → 405",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      },
+      "delete": {
+        "operationId": "deleteApiV1Wave-windows",
+        "tags": [
+          "Supervisor · Waves"
+        ],
+        "summary": "Read-only → 405",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/waves": {
+      "post": {
+        "parameters": [],
+        "operationId": "postApiV1Waves",
+        "tags": [
+          "Supervisor · Waves"
+        ],
+        "summary": "Materialise a candidate wave",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "carrier_id": {
+                    "examples": [
+                      1
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          1
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "carrier_cutoff_at": {
+                    "examples": [
+                      "2026-06-18T16:00:00Z"
+                    ],
+                    "type": "string"
+                  },
+                  "wave_window_id": {
+                    "examples": [
+                      1
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          1
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "order_ids": {
+                    "description": "Orders to materialise into the wave",
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "format": "numeric",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "carrier_id": {
+                    "examples": [
+                      1
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          1
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "carrier_cutoff_at": {
+                    "examples": [
+                      "2026-06-18T16:00:00Z"
+                    ],
+                    "type": "string"
+                  },
+                  "wave_window_id": {
+                    "examples": [
+                      1
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          1
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "order_ids": {
+                    "description": "Orders to materialise into the wave",
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "format": "numeric",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "carrier_id": {
+                    "examples": [
+                      1
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          1
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "carrier_cutoff_at": {
+                    "examples": [
+                      "2026-06-18T16:00:00Z"
+                    ],
+                    "type": "string"
+                  },
+                  "wave_window_id": {
+                    "examples": [
+                      1
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          1
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "order_ids": {
+                    "description": "Orders to materialise into the wave",
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "format": "numeric",
+                          "default": 0,
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/waves/{wave_id}/approve": {
+      "post": {
+        "parameters": [
+          {
+            "examples": [
+              1
+            ],
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "examples": [
+                    1
+                  ],
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "path",
+            "name": "wave_id",
+            "required": true
+          }
+        ],
+        "operationId": "postApiV1WavesByWave_idApprove",
+        "tags": [
+          "Supervisor · Waves"
+        ],
+        "summary": "Approve Wave — lock, generate tours, push to pickers (Idempotency-Key)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/waves/{wave_id}/reject": {
+      "post": {
+        "parameters": [
+          {
+            "examples": [
+              1
+            ],
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "examples": [
+                    1
+                  ],
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "path",
+            "name": "wave_id",
+            "required": true
+          }
+        ],
+        "operationId": "postApiV1WavesByWave_idReject",
+        "tags": [
+          "Supervisor · Waves"
+        ],
+        "summary": "Reject Wave — return orders to released",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/waves/{wave_id}": {
+      "get": {
+        "parameters": [
+          {
+            "examples": [
+              1
+            ],
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "examples": [
+                    1
+                  ],
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "path",
+            "name": "wave_id",
+            "required": true
+          }
+        ],
+        "operationId": "getApiV1WavesByWave_id",
+        "tags": [
+          "Supervisor · Waves"
+        ],
+        "summary": "Wave Detail (header, orders, tours, routing)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/routing-strategy/active": {
+      "get": {
+        "operationId": "getApiV1Routing-strategyActive",
+        "tags": [
+          "Supervisor · Routing"
+        ],
+        "summary": "Active routing strategy",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      },
+      "put": {
+        "parameters": [],
+        "operationId": "putApiV1Routing-strategyActive",
+        "tags": [
+          "Supervisor · Routing"
+        ],
+        "summary": "Save strategy (applies to next wave only)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "strategy_type": {
+                    "examples": [
+                      "aco"
+                    ],
+                    "anyOf": [
+                      {
+                        "const": "s_shape",
+                        "type": "string"
+                      },
+                      {
+                        "const": "aco",
+                        "type": "string"
+                      },
+                      {
+                        "const": "tsp",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "sshape_traversal_direction": {
+                    "anyOf": [
+                      {
+                        "const": "left_right",
+                        "type": "string"
+                      },
+                      {
+                        "const": "right_left",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "aco_ants": {
+                    "examples": [
+                      40
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          40
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "aco_iterations": {
+                    "examples": [
+                      250
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          250
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "aco_evaporation": {
+                    "examples": [
+                      0.3
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          0.3
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "tsp_time_budget_ms": {
+                    "examples": [
+                      1500
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          1500
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "strategy_type": {
+                    "examples": [
+                      "aco"
+                    ],
+                    "anyOf": [
+                      {
+                        "const": "s_shape",
+                        "type": "string"
+                      },
+                      {
+                        "const": "aco",
+                        "type": "string"
+                      },
+                      {
+                        "const": "tsp",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "sshape_traversal_direction": {
+                    "anyOf": [
+                      {
+                        "const": "left_right",
+                        "type": "string"
+                      },
+                      {
+                        "const": "right_left",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "aco_ants": {
+                    "examples": [
+                      40
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          40
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "aco_iterations": {
+                    "examples": [
+                      250
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          250
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "aco_evaporation": {
+                    "examples": [
+                      0.3
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          0.3
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "tsp_time_budget_ms": {
+                    "examples": [
+                      1500
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          1500
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "strategy_type": {
+                    "examples": [
+                      "aco"
+                    ],
+                    "anyOf": [
+                      {
+                        "const": "s_shape",
+                        "type": "string"
+                      },
+                      {
+                        "const": "aco",
+                        "type": "string"
+                      },
+                      {
+                        "const": "tsp",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "sshape_traversal_direction": {
+                    "anyOf": [
+                      {
+                        "const": "left_right",
+                        "type": "string"
+                      },
+                      {
+                        "const": "right_left",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "aco_ants": {
+                    "examples": [
+                      40
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          40
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "aco_iterations": {
+                    "examples": [
+                      250
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          250
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "aco_evaporation": {
+                    "examples": [
+                      0.3
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          0.3
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "tsp_time_budget_ms": {
+                    "examples": [
+                      1500
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          1500
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/routing-strategy/options": {
+      "get": {
+        "operationId": "getApiV1Routing-strategyOptions",
+        "tags": [
+          "Supervisor · Routing"
+        ],
+        "summary": "Selectable strategies + parameter schema",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/manifests": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Defaults to today (YYYY-MM-DD)",
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "manifest_date",
+            "required": false
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "carrier_id",
+            "required": false
+          }
+        ],
+        "operationId": "getApiV1Manifests",
+        "tags": [
+          "Supervisor · Shipping"
+        ],
+        "summary": "Manifest screen (packed shipments by carrier)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      },
+      "post": {
+        "parameters": [],
+        "operationId": "postApiV1Manifests",
+        "tags": [
+          "Supervisor · Shipping"
+        ],
+        "summary": "Build Manifest — PDF + electronic feed (Idempotency-Key)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "carrier_id": {
+                    "examples": [
+                      1
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          1
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "manifest_date": {
+                    "examples": [
+                      "2026-06-18"
+                    ],
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "carrier_id": {
+                    "examples": [
+                      1
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          1
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "manifest_date": {
+                    "examples": [
+                      "2026-06-18"
+                    ],
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "carrier_id": {
+                    "examples": [
+                      1
+                    ],
+                    "anyOf": [
+                      {
+                        "format": "numeric",
+                        "default": 0,
+                        "type": "string"
+                      },
+                      {
+                        "examples": [
+                          1
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "manifest_date": {
+                    "examples": [
+                      "2026-06-18"
+                    ],
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/manifests/{manifest_id}/sign": {
+      "post": {
+        "parameters": [
+          {
+            "examples": [
+              1
+            ],
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "examples": [
+                    1
+                  ],
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "path",
+            "name": "manifest_id",
+            "required": true
+          }
+        ],
+        "operationId": "postApiV1ManifestsByManifest_idSign",
+        "tags": [
+          "Supervisor · Shipping"
+        ],
+        "summary": "Sign Manifest — lock + carrier hand-off",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/manifests/{manifest_id}": {
+      "get": {
+        "parameters": [
+          {
+            "examples": [
+              1
+            ],
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "examples": [
+                    1
+                  ],
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "path",
+            "name": "manifest_id",
+            "required": true
+          }
+        ],
+        "operationId": "getApiV1ManifestsByManifest_id",
+        "tags": [
+          "Supervisor · Shipping"
+        ],
+        "summary": "Manifest detail (read-only)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/master-data/books": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Free-text filter",
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "minimum": 1,
+                  "default": 1,
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25,
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "page_size",
+            "required": false
+          }
+        ],
+        "operationId": "getApiV1Master-dataBooks",
+        "tags": [
+          "Supervisor · Master Data"
+        ],
+        "summary": "Books (read-only)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      },
+      "post": {
+        "operationId": "postApiV1Master-dataBooks",
+        "tags": [
+          "Supervisor · Master Data"
+        ],
+        "summary": "Read-only → 405",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/master-data/shelf-locations": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Free-text filter",
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "minimum": 1,
+                  "default": 1,
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25,
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "page_size",
+            "required": false
+          }
+        ],
+        "operationId": "getApiV1Master-dataShelf-locations",
+        "tags": [
+          "Supervisor · Master Data"
+        ],
+        "summary": "Shelf Locations (read-only)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      },
+      "post": {
+        "operationId": "postApiV1Master-dataShelf-locations",
+        "tags": [
+          "Supervisor · Master Data"
+        ],
+        "summary": "Read-only → 405",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/master-data/cartons": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Free-text filter",
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "minimum": 1,
+                  "default": 1,
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25,
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "page_size",
+            "required": false
+          }
+        ],
+        "operationId": "getApiV1Master-dataCartons",
+        "tags": [
+          "Supervisor · Master Data"
+        ],
+        "summary": "Cartons (read-only)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      },
+      "post": {
+        "operationId": "postApiV1Master-dataCartons",
+        "tags": [
+          "Supervisor · Master Data"
+        ],
+        "summary": "Read-only → 405",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/master-data/totes": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Free-text filter",
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "minimum": 1,
+                  "default": 1,
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "anyOf": [
+                {
+                  "format": "numeric",
+                  "default": 0,
+                  "type": "string"
+                },
+                {
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25,
+                  "type": "number"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "page_size",
+            "required": false
+          }
+        ],
+        "operationId": "getApiV1Master-dataTotes",
+        "tags": [
+          "Supervisor · Master Data"
+        ],
+        "summary": "Totes (read-only)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      },
+      "post": {
+        "operationId": "postApiV1Master-dataTotes",
+        "tags": [
+          "Supervisor · Master Data"
+        ],
+        "summary": "Read-only → 405",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/carriers": {
+      "get": {
+        "operationId": "getApiV1Carriers",
+        "tags": [
+          "Supervisor · Master Data"
+        ],
+        "summary": "Carriers (reference, read-only)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/zones": {
+      "get": {
+        "operationId": "getApiV1Zones",
+        "tags": [
+          "Supervisor · Master Data"
+        ],
+        "summary": "Zones (reference, read-only)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api/v1/warehouses": {
+      "get": {
+        "operationId": "getApiV1Warehouses",
+        "tags": [
+          "Supervisor · Master Data"
+        ],
+        "summary": "Warehouses (reference, read-only)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {}
+        }
+      }
+    }
+  }
+}

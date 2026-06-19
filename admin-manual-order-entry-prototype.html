@@ -1,0 +1,1311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Manual Order Entry — Prototype</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent: {
+              50:  '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+
+    .proto-shell-bg { background: #f4f4f5; }
+    .proto-nav-bg   { background: #18181b; color: #f4f4f5; }
+
+    .device-web {
+      width: 1280px; max-width: 95vw;
+      height: 820px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+      background: #fff;
+    }
+    .device-web .browser-chrome {
+      height: 36px;
+      background: #f4f4f5;
+      border-bottom: 1px solid #e4e4e7;
+      display: flex; align-items: center;
+      padding: 0 12px;
+      gap: 8px;
+    }
+    .device-web .traffic-light { width: 12px; height: 12px; border-radius: 50%; }
+    .device-web .url-bar {
+      flex: 1; height: 24px;
+      background: #fff;
+      border: 1px solid #e4e4e7;
+      border-radius: 6px;
+      padding: 0 12px;
+      font-size: 12px; color: #71717a;
+      display: flex; align-items: center;
+    }
+    .device-web .screen-area {
+      height: calc(100% - 36px);
+      overflow-y: auto;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* App-level left sidebar (Supervisor Console nav) */
+    .app-nav-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 0.375rem; font-size: 0.8125rem; color: #3f3f46; cursor: pointer; }
+    .app-nav-item:hover { background: #f4f4f5; }
+    .app-nav-item.active { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+    .app-nav-section { padding-left: 1.75rem; }
+
+    /* Form field error state */
+    .field-error input, .field-error select, .field-error textarea {
+      border-color: #dc2626 !important;
+      background: #fef2f2;
+    }
+    .field-error .error-msg { display: block; }
+    .error-msg { display: none; font-size: 0.75rem; color: #dc2626; margin-top: 0.25rem; }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      bottom: 24px; right: 24px;
+      background: #16a34a;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.875rem; font-weight: 500;
+      z-index: 50;
+    }
+
+    /* Autocomplete dropdown */
+    .autocomplete-panel {
+      position: absolute;
+      top: 100%; left: 0; right: 0;
+      background: #fff;
+      border: 1px solid #e4e4e7;
+      border-radius: 0 0 0.5rem 0.5rem;
+      max-height: 200px; overflow-y: auto;
+      z-index: 20;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+    .autocomplete-panel .item {
+      padding: 0.5rem 0.75rem;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.8125rem;
+    }
+    .autocomplete-panel .item:hover { background: #eff6ff; }
+    .autocomplete-panel .item .isbn { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #71717a; font-size: 0.75rem; }
+
+    .role-pill { background: #ecfdf5; color: #047857; font-size: 0.6875rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid #d1fae5; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="proto-shell-bg">
+
+  <div class="flex h-screen">
+
+    <!-- Prototype navigator -->
+    <aside id="screen-navigator" class="proto-nav-bg w-64 flex-shrink-0 flex flex-col p-4 overflow-y-auto">
+      <div class="flex items-center gap-2 mb-6">
+        <div class="bg-accent-600 text-white text-xs font-bold px-2 py-1 rounded">PROTOTYPE</div>
+        <div class="text-sm font-semibold">Admin Manual Order Entry</div>
+      </div>
+
+      <div class="text-xs uppercase tracking-wider text-neutral-400 mb-2">Method 2 — Screens</div>
+      <nav class="space-y-1 mb-6">
+        <button data-goto="inbox" class="screen-link w-full text-left px-3 py-2 rounded text-sm hover:bg-neutral-800">
+          1. Orders Inbox (entry)
+        </button>
+        <button data-goto="add-empty" class="screen-link w-full text-left px-3 py-2 rounded text-sm hover:bg-neutral-800">
+          2. Add Order — Empty form
+        </button>
+        <button data-goto="add-autocomplete" class="screen-link w-full text-left px-3 py-2 rounded text-sm hover:bg-neutral-800">
+          3. Add Order — ISBN autocomplete
+        </button>
+        <button data-goto="add-filled" class="screen-link w-full text-left px-3 py-2 rounded text-sm hover:bg-neutral-800">
+          4. Add Order — Ready to create
+        </button>
+        <button data-goto="add-validation" class="screen-link w-full text-left px-3 py-2 rounded text-sm hover:bg-neutral-800">
+          5. Add Order — Validation errors
+        </button>
+        <button data-goto="add-isbn-notfound" class="screen-link w-full text-left px-3 py-2 rounded text-sm hover:bg-neutral-800">
+          6. Add Order — ISBN not found
+        </button>
+        <button data-goto="success" class="screen-link w-full text-left px-3 py-2 rounded text-sm hover:bg-neutral-800">
+          7. Order Created — Success toast
+        </button>
+      </nav>
+
+      <div class="mt-auto text-xs text-neutral-500 leading-relaxed">
+        Click a screen to jump.<br>
+        Click <span class="text-accent-400 font-medium">+ Add Order</span> or <span class="text-accent-400 font-medium">Create Order</span> inside the prototype to follow the flow.
+      </div>
+    </aside>
+
+    <main id="prototype-stage" class="flex-1 flex flex-col items-center justify-center p-6 overflow-y-auto">
+
+      <div id="device-frame" class="device-web relative">
+        <div class="browser-chrome">
+          <div class="traffic-light" style="background:#ff5f56"></div>
+          <div class="traffic-light" style="background:#ffbd2e"></div>
+          <div class="traffic-light" style="background:#27c93f"></div>
+          <div class="url-bar" id="url-bar">supervisor.bookstore.local/orders</div>
+        </div>
+        <div id="screen-area" class="screen-area bg-neutral-50">
+
+          <!-- ============================================================
+               SCREEN 1 — Orders Inbox (admin sees + Add Order button)
+               ============================================================ -->
+          <section id="screen-inbox" class="screen active">
+            <div class="flex h-full">
+              <!-- App left nav -->
+              <aside class="w-56 bg-white border-r border-neutral-200 flex flex-col">
+                <div class="px-4 py-4 border-b border-neutral-200 flex items-center gap-2">
+                  <div class="w-7 h-7 bg-accent-600 rounded flex items-center justify-center">
+                    <i data-lucide="book-open" class="w-4 h-4 text-white"></i>
+                  </div>
+                  <div>
+                    <div class="text-sm font-bold text-neutral-900">Bookstore WMS</div>
+                    <div class="text-[10px] text-neutral-500">Supervisor Console</div>
+                  </div>
+                </div>
+                <nav class="flex-1 px-2 py-3 space-y-0.5 text-sm">
+                  <div class="app-nav-item">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+                  </div>
+                  <div class="app-nav-item active">
+                    <i data-lucide="package" class="w-4 h-4"></i> Orders
+                  </div>
+                  <div class="app-nav-section space-y-0.5">
+                    <div class="app-nav-item" style="background:#eff6ff;color:#1d4ed8;font-weight:600">Inbox</div>
+                    <div class="app-nav-item">Order Detail</div>
+                  </div>
+                  <div class="app-nav-item">
+                    <i data-lucide="waves" class="w-4 h-4"></i> Waves
+                  </div>
+                  <div class="app-nav-item">
+                    <i data-lucide="hand" class="w-4 h-4"></i> Picking
+                    <span class="ml-auto bg-amber-100 text-amber-800 text-[10px] font-bold px-1.5 rounded">3</span>
+                  </div>
+                  <div class="app-nav-item">
+                    <i data-lucide="box" class="w-4 h-4"></i> Packing
+                    <span class="ml-auto bg-amber-100 text-amber-800 text-[10px] font-bold px-1.5 rounded">1</span>
+                  </div>
+                  <div class="app-nav-item">
+                    <i data-lucide="truck" class="w-4 h-4"></i> Shipping
+                  </div>
+                  <div class="app-nav-item">
+                    <i data-lucide="database" class="w-4 h-4"></i> Master Data
+                  </div>
+                </nav>
+                <div class="px-3 py-3 border-t border-neutral-200 flex items-center gap-2">
+                  <img src="https://i.pravatar.cc/40?img=12" class="w-7 h-7 rounded-full" alt="Pranee S.">
+                  <div class="flex-1 min-w-0">
+                    <div class="text-xs font-semibold text-neutral-900 truncate">Pranee S.</div>
+                    <div class="flex items-center gap-1">
+                      <span class="role-pill">ADMIN</span>
+                    </div>
+                  </div>
+                  <button class="text-neutral-400 hover:text-neutral-700"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+                </div>
+              </aside>
+
+              <!-- Main content -->
+              <div class="flex-1 flex flex-col overflow-hidden">
+                <header class="px-6 py-4 bg-white border-b border-neutral-200 flex items-center justify-between">
+                  <div>
+                    <div class="text-xs text-neutral-500">Orders</div>
+                    <h1 class="text-lg font-semibold text-neutral-900">Inbox</h1>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div class="relative">
+                      <i data-lucide="search" class="w-4 h-4 absolute left-2.5 top-2.5 text-neutral-400"></i>
+                      <input type="text" placeholder="Search order #" class="pl-8 pr-3 py-2 border border-neutral-300 rounded-md text-sm w-56 focus:outline-none focus:ring-2 focus:ring-accent-500">
+                    </div>
+                    <button class="px-3 py-2 border border-neutral-300 bg-white text-sm rounded-md text-neutral-700 flex items-center gap-1.5 hover:bg-neutral-50">
+                      <i data-lucide="filter" class="w-4 h-4"></i> Filter
+                    </button>
+                    <!-- The Admin-only entry point -->
+                    <button data-goto="add-empty" class="px-3 py-2 bg-accent-600 hover:bg-accent-700 text-white text-sm rounded-md flex items-center gap-1.5 font-medium shadow-sm">
+                      <i data-lucide="plus" class="w-4 h-4"></i> Add Order
+                    </button>
+                  </div>
+                </header>
+
+                <!-- Filter rail -->
+                <div class="px-6 py-3 bg-white border-b border-neutral-200 flex items-center gap-2 text-xs">
+                  <span class="text-neutral-500">Status:</span>
+                  <button class="px-2 py-1 rounded bg-neutral-900 text-white font-medium">All</button>
+                  <button class="px-2 py-1 rounded hover:bg-neutral-100 text-neutral-700">Released</button>
+                  <button class="px-2 py-1 rounded hover:bg-neutral-100 text-neutral-700">Picking</button>
+                  <button class="px-2 py-1 rounded hover:bg-neutral-100 text-neutral-700">Packed</button>
+                  <button class="px-2 py-1 rounded hover:bg-neutral-100 text-neutral-700">Shipped</button>
+                  <span class="text-neutral-300 mx-2">|</span>
+                  <span class="text-neutral-500">Released:</span>
+                  <button class="px-2 py-1 rounded hover:bg-neutral-100 text-neutral-700 flex items-center gap-1">Today <i data-lucide="chevron-down" class="w-3 h-3"></i></button>
+                </div>
+
+                <!-- Table -->
+                <div class="flex-1 overflow-y-auto px-6 py-4">
+                  <div class="bg-white border border-neutral-200 rounded-lg overflow-hidden">
+                    <table class="w-full text-sm">
+                      <thead class="bg-neutral-50 border-b border-neutral-200 text-neutral-600 text-xs uppercase tracking-wide">
+                        <tr>
+                          <th class="text-left px-4 py-2.5 font-medium">Order #</th>
+                          <th class="text-left px-4 py-2.5 font-medium">Customer</th>
+                          <th class="text-right px-4 py-2.5 font-medium">Lines</th>
+                          <th class="text-left px-4 py-2.5 font-medium">Status</th>
+                          <th class="text-left px-4 py-2.5 font-medium">Released At</th>
+                          <th class="text-left px-4 py-2.5 font-medium">Wave</th>
+                          <th class="text-right px-4 py-2.5 font-medium">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-neutral-100" id="inbox-rows">
+                        <tr class="hover:bg-neutral-50 cursor-pointer">
+                          <td class="px-4 py-3 font-medium text-accent-700">ORD-20260531-0042</td>
+                          <td class="px-4 py-3 text-neutral-700">Somchai Tanaka</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">3</td>
+                          <td class="px-4 py-3"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-xs font-medium border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Picking</span></td>
+                          <td class="px-4 py-3 text-neutral-600">31 May 2026, 09:14</td>
+                          <td class="px-4 py-3 text-accent-700">W-2026-0531-A</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">฿ 1,240</td>
+                        </tr>
+                        <tr class="hover:bg-neutral-50 cursor-pointer">
+                          <td class="px-4 py-3 font-medium text-accent-700">ORD-20260531-0041</td>
+                          <td class="px-4 py-3 text-neutral-700">Areeya Chaiwong</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">1</td>
+                          <td class="px-4 py-3"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 text-xs font-medium border border-blue-200"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Released</span></td>
+                          <td class="px-4 py-3 text-neutral-600">31 May 2026, 09:02</td>
+                          <td class="px-4 py-3 text-neutral-400">—</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">฿ 395</td>
+                        </tr>
+                        <tr class="hover:bg-neutral-50 cursor-pointer">
+                          <td class="px-4 py-3 font-medium text-accent-700">ORD-20260531-0040</td>
+                          <td class="px-4 py-3 text-neutral-700">Nattawat Phongphan</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">5</td>
+                          <td class="px-4 py-3"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-50 text-green-800 text-xs font-medium border border-green-200"><span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>Packed</span></td>
+                          <td class="px-4 py-3 text-neutral-600">31 May 2026, 08:48</td>
+                          <td class="px-4 py-3 text-accent-700">W-2026-0531-A</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">฿ 2,180</td>
+                        </tr>
+                        <tr class="hover:bg-neutral-50 cursor-pointer">
+                          <td class="px-4 py-3 font-medium text-accent-700">ORD-20260530-0093</td>
+                          <td class="px-4 py-3 text-neutral-700">Kanya Suwannarat</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">2</td>
+                          <td class="px-4 py-3"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700 text-xs font-medium border border-neutral-200"><span class="w-1.5 h-1.5 rounded-full bg-neutral-500"></span>Shipped</span></td>
+                          <td class="px-4 py-3 text-neutral-600">30 May 2026, 17:21</td>
+                          <td class="px-4 py-3 text-accent-700">W-2026-0530-C</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">฿ 760</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div class="mt-3 text-xs text-neutral-500">
+                    4 of 4 orders &middot; sorted by Released At (desc)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               SHARED Add Order Form template — rendered for screens 2-6
+               by JS state class on the body.
+               We define each variation as its own section to keep markup readable.
+               ============================================================ -->
+
+          <!-- SCREEN 2 — Empty form -->
+          <section id="screen-add-empty" class="screen">
+            <div class="flex h-full">
+              <aside class="w-56 bg-white border-r border-neutral-200 flex flex-col">
+                <div class="px-4 py-4 border-b border-neutral-200 flex items-center gap-2">
+                  <div class="w-7 h-7 bg-accent-600 rounded flex items-center justify-center"><i data-lucide="book-open" class="w-4 h-4 text-white"></i></div>
+                  <div>
+                    <div class="text-sm font-bold text-neutral-900">Bookstore WMS</div>
+                    <div class="text-[10px] text-neutral-500">Supervisor Console</div>
+                  </div>
+                </div>
+                <nav class="flex-1 px-2 py-3 space-y-0.5 text-sm">
+                  <div class="app-nav-item"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</div>
+                  <div class="app-nav-item active"><i data-lucide="package" class="w-4 h-4"></i> Orders</div>
+                  <div class="app-nav-section space-y-0.5">
+                    <div class="app-nav-item">Inbox</div>
+                    <div class="app-nav-item" style="background:#eff6ff;color:#1d4ed8;font-weight:600;">+ Add Order</div>
+                  </div>
+                  <div class="app-nav-item"><i data-lucide="waves" class="w-4 h-4"></i> Waves</div>
+                  <div class="app-nav-item"><i data-lucide="hand" class="w-4 h-4"></i> Picking</div>
+                  <div class="app-nav-item"><i data-lucide="box" class="w-4 h-4"></i> Packing</div>
+                  <div class="app-nav-item"><i data-lucide="truck" class="w-4 h-4"></i> Shipping</div>
+                  <div class="app-nav-item"><i data-lucide="database" class="w-4 h-4"></i> Master Data</div>
+                </nav>
+                <div class="px-3 py-3 border-t border-neutral-200 flex items-center gap-2">
+                  <img src="https://i.pravatar.cc/40?img=12" class="w-7 h-7 rounded-full" alt="">
+                  <div class="flex-1 min-w-0">
+                    <div class="text-xs font-semibold text-neutral-900 truncate">Pranee S.</div>
+                    <div class="flex items-center gap-1"><span class="role-pill">ADMIN</span></div>
+                  </div>
+                </div>
+              </aside>
+
+              <!-- Main content - Add Order form -->
+              <div class="flex-1 flex flex-col overflow-hidden">
+                <header class="px-6 py-4 bg-white border-b border-neutral-200 flex items-center justify-between">
+                  <div>
+                    <nav class="text-xs text-neutral-500 flex items-center gap-1">
+                      <button data-goto="inbox" class="hover:text-accent-700">Orders</button>
+                      <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                      <span>+ Add Order</span>
+                    </nav>
+                    <h1 class="text-lg font-semibold text-neutral-900 mt-0.5">Create new order</h1>
+                  </div>
+                  <div class="text-xs text-neutral-500 flex items-center gap-2">
+                    <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                    Phase 1 — order will be created in <span class="font-medium text-neutral-700">released</span> status
+                  </div>
+                </header>
+
+                <div class="flex-1 overflow-y-auto px-6 py-6 pb-28">
+                  <div class="grid grid-cols-2 gap-6 mb-6">
+                    <!-- Customer & Shipping -->
+                    <section class="bg-white border border-neutral-200 rounded-lg p-5">
+                      <h2 class="text-sm font-semibold text-neutral-900 mb-4 flex items-center gap-2">
+                        <i data-lucide="user" class="w-4 h-4 text-accent-600"></i>
+                        Customer &amp; Shipping
+                      </h2>
+                      <div class="space-y-3">
+                        <div>
+                          <label class="block text-xs font-medium text-neutral-700 mb-1">Customer name <span class="text-red-500">*</span></label>
+                          <input type="text" placeholder="e.g. Somchai Tanaka" class="w-full px-3 py-2 border border-neutral-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-accent-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                          <div>
+                            <label class="block text-xs font-medium text-neutral-700 mb-1">Phone <span class="text-red-500">*</span></label>
+                            <input type="tel" placeholder="08x-xxx-xxxx" class="w-full px-3 py-2 border border-neutral-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-accent-500">
+                          </div>
+                          <div>
+                            <label class="block text-xs font-medium text-neutral-700 mb-1">Email</label>
+                            <input type="email" placeholder="name@example.com" class="w-full px-3 py-2 border border-neutral-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-accent-500">
+                          </div>
+                        </div>
+                        <div>
+                          <label class="block text-xs font-medium text-neutral-700 mb-1">Shipping address <span class="text-red-500">*</span></label>
+                          <textarea rows="3" placeholder="House no, street, sub-district, district, province, postcode" class="w-full px-3 py-2 border border-neutral-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-accent-500"></textarea>
+                        </div>
+                        <div>
+                          <label class="block text-xs font-medium text-neutral-700 mb-1">Carrier <span class="text-red-500">*</span></label>
+                          <select class="w-full px-3 py-2 border border-neutral-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-accent-500">
+                            <option value="">Select carrier…</option>
+                            <option>Flash Express</option>
+                            <option>Kerry Express</option>
+                            <option>J&amp;T Express</option>
+                            <option>Thai Post (EMS)</option>
+                            <option>Best Express</option>
+                            <option>Ninja Van</option>
+                          </select>
+                        </div>
+                      </div>
+                    </section>
+
+                    <!-- Payment -->
+                    <section class="bg-white border border-neutral-200 rounded-lg p-5">
+                      <h2 class="text-sm font-semibold text-neutral-900 mb-4 flex items-center gap-2">
+                        <i data-lucide="credit-card" class="w-4 h-4 text-accent-600"></i>
+                        Payment
+                      </h2>
+                      <div class="space-y-3">
+                        <div>
+                          <label class="block text-xs font-medium text-neutral-700 mb-1">Payment method <span class="text-red-500">*</span></label>
+                          <select class="w-full px-3 py-2 border border-neutral-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-accent-500">
+                            <option value="">Select method…</option>
+                            <option>Credit card</option>
+                            <option>Bank transfer</option>
+                            <option>Cash on delivery</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block text-xs font-medium text-neutral-700 mb-1">Payment status <span class="text-red-500">*</span></label>
+                          <div class="grid grid-cols-2 gap-2">
+                            <label class="flex items-center gap-2 px-3 py-2 border border-neutral-300 rounded-md cursor-pointer hover:bg-neutral-50 text-sm">
+                              <input type="radio" name="paystatus-empty" class="text-accent-600">
+                              <span><span class="w-1.5 h-1.5 inline-block rounded-full bg-green-500"></span> Paid</span>
+                            </label>
+                            <label class="flex items-center gap-2 px-3 py-2 border border-neutral-300 rounded-md cursor-pointer hover:bg-neutral-50 text-sm">
+                              <input type="radio" name="paystatus-empty" class="text-accent-600">
+                              <span><span class="w-1.5 h-1.5 inline-block rounded-full bg-amber-500"></span> COD</span>
+                            </label>
+                          </div>
+                        </div>
+                        <div class="mt-2 p-3 bg-neutral-50 border border-neutral-200 rounded-md text-xs text-neutral-600 flex gap-2">
+                          <i data-lucide="info" class="w-3.5 h-3.5 text-neutral-500 flex-shrink-0 mt-0.5"></i>
+                          For COD, payment will be collected by the carrier on delivery. For Paid, the order is eligible for the next Wave Builder run immediately.
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+
+                  <!-- Order lines -->
+                  <section class="bg-white border border-neutral-200 rounded-lg p-5">
+                    <div class="flex items-center justify-between mb-4">
+                      <h2 class="text-sm font-semibold text-neutral-900 flex items-center gap-2">
+                        <i data-lucide="list" class="w-4 h-4 text-accent-600"></i>
+                        Order lines
+                      </h2>
+                      <div class="text-xs text-neutral-500">Scan or type ISBN-13 — title &amp; price auto-fill</div>
+                    </div>
+
+                    <table class="w-full text-sm">
+                      <thead class="text-xs uppercase tracking-wide text-neutral-500 border-b border-neutral-200">
+                        <tr>
+                          <th class="text-left py-2 font-medium w-[40%]">ISBN-13 / Title</th>
+                          <th class="text-right py-2 font-medium">Unit price</th>
+                          <th class="text-right py-2 font-medium w-20">Qty</th>
+                          <th class="text-right py-2 font-medium">Subtotal</th>
+                          <th class="w-8"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr class="border-b border-neutral-100">
+                          <td class="py-3 pr-3">
+                            <input type="text" placeholder="Scan or type ISBN-13" class="w-full px-3 py-2 border border-neutral-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 font-mono">
+                          </td>
+                          <td class="py-3 text-right text-neutral-400">—</td>
+                          <td class="py-3">
+                            <input type="number" value="1" min="1" class="w-full px-2 py-2 border border-neutral-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-accent-500">
+                          </td>
+                          <td class="py-3 text-right text-neutral-400">—</td>
+                          <td class="py-3 text-right"><button class="text-neutral-400 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+                        </tr>
+                      </tbody>
+                    </table>
+
+                    <button class="mt-2 text-sm text-accent-600 hover:text-accent-700 font-medium flex items-center gap-1">
+                      <i data-lucide="plus" class="w-4 h-4"></i> Add line
+                    </button>
+
+                    <div class="mt-5 pt-4 border-t border-neutral-200 flex justify-end">
+                      <div class="w-72 space-y-1.5 text-sm">
+                        <div class="flex justify-between text-neutral-600"><span>Subtotal</span><span>฿ 0.00</span></div>
+                        <div class="flex justify-between text-neutral-600"><span>Shipping (est.)</span><span>฿ 0.00</span></div>
+                        <div class="flex justify-between text-base font-semibold text-neutral-900 pt-1.5 border-t border-neutral-200"><span>Order total</span><span>฿ 0.00</span></div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+
+                <!-- Sticky footer -->
+                <footer class="bg-white border-t border-neutral-200 px-6 py-3 flex items-center justify-between">
+                  <div class="text-xs text-neutral-500 flex items-center gap-2">
+                    <i data-lucide="user-circle" class="w-4 h-4"></i>
+                    Created by <span class="font-medium text-neutral-700">Pranee S. (admin)</span> &middot; will be audited as <span class="font-mono">order_created</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button data-goto="inbox" class="px-4 py-2 border border-neutral-300 bg-white text-sm rounded-md text-neutral-700 hover:bg-neutral-50 font-medium">Cancel</button>
+                    <button data-goto="add-validation" class="px-4 py-2 bg-accent-600 hover:bg-accent-700 text-white text-sm rounded-md font-medium shadow-sm flex items-center gap-1.5">
+                      Create Order
+                    </button>
+                  </div>
+                </footer>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               SCREEN 3 — Add Order with ISBN autocomplete open
+               ============================================================ -->
+          <section id="screen-add-autocomplete" class="screen">
+            <div class="flex h-full">
+              <aside class="w-56 bg-white border-r border-neutral-200 flex flex-col">
+                <div class="px-4 py-4 border-b border-neutral-200 flex items-center gap-2">
+                  <div class="w-7 h-7 bg-accent-600 rounded flex items-center justify-center"><i data-lucide="book-open" class="w-4 h-4 text-white"></i></div>
+                  <div>
+                    <div class="text-sm font-bold text-neutral-900">Bookstore WMS</div>
+                    <div class="text-[10px] text-neutral-500">Supervisor Console</div>
+                  </div>
+                </div>
+                <nav class="flex-1 px-2 py-3 space-y-0.5 text-sm">
+                  <div class="app-nav-item"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</div>
+                  <div class="app-nav-item active"><i data-lucide="package" class="w-4 h-4"></i> Orders</div>
+                  <div class="app-nav-section space-y-0.5">
+                    <div class="app-nav-item">Inbox</div>
+                    <div class="app-nav-item" style="background:#eff6ff;color:#1d4ed8;font-weight:600;">+ Add Order</div>
+                  </div>
+                  <div class="app-nav-item"><i data-lucide="waves" class="w-4 h-4"></i> Waves</div>
+                  <div class="app-nav-item"><i data-lucide="hand" class="w-4 h-4"></i> Picking</div>
+                  <div class="app-nav-item"><i data-lucide="box" class="w-4 h-4"></i> Packing</div>
+                  <div class="app-nav-item"><i data-lucide="truck" class="w-4 h-4"></i> Shipping</div>
+                  <div class="app-nav-item"><i data-lucide="database" class="w-4 h-4"></i> Master Data</div>
+                </nav>
+              </aside>
+
+              <div class="flex-1 flex flex-col overflow-hidden">
+                <header class="px-6 py-4 bg-white border-b border-neutral-200 flex items-center justify-between">
+                  <div>
+                    <nav class="text-xs text-neutral-500 flex items-center gap-1">
+                      <button data-goto="inbox" class="hover:text-accent-700">Orders</button>
+                      <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                      <span>+ Add Order</span>
+                    </nav>
+                    <h1 class="text-lg font-semibold text-neutral-900 mt-0.5">Create new order</h1>
+                  </div>
+                </header>
+
+                <div class="flex-1 overflow-y-auto px-6 py-6 pb-28">
+
+                  <!-- Customer & Payment cards collapsed for focus -->
+                  <div class="grid grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white border border-neutral-200 rounded-lg p-4 flex items-center justify-between">
+                      <div>
+                        <div class="text-xs uppercase text-neutral-500 tracking-wide">Customer &amp; Shipping</div>
+                        <div class="text-sm font-semibold text-neutral-900 mt-0.5">Somchai Tanaka &middot; 081-234-5678</div>
+                        <div class="text-xs text-neutral-600 mt-0.5">42/7 Sukhumvit Soi 39, Klongton-Nuea, Watthana, Bangkok 10110 &middot; <span class="text-neutral-900 font-medium">Flash Express</span></div>
+                      </div>
+                      <button class="text-xs text-accent-700 hover:underline">Edit</button>
+                    </div>
+                    <div class="bg-white border border-neutral-200 rounded-lg p-4 flex items-center justify-between">
+                      <div>
+                        <div class="text-xs uppercase text-neutral-500 tracking-wide">Payment</div>
+                        <div class="text-sm font-semibold text-neutral-900 mt-0.5">Credit card &middot; <span class="text-green-700">Paid</span></div>
+                      </div>
+                      <button class="text-xs text-accent-700 hover:underline">Edit</button>
+                    </div>
+                  </div>
+
+                  <!-- Order lines with autocomplete -->
+                  <section class="bg-white border border-neutral-200 rounded-lg p-5">
+                    <div class="flex items-center justify-between mb-4">
+                      <h2 class="text-sm font-semibold text-neutral-900 flex items-center gap-2"><i data-lucide="list" class="w-4 h-4 text-accent-600"></i>Order lines</h2>
+                      <div class="text-xs text-neutral-500">Searching Book Catalog…</div>
+                    </div>
+
+                    <table class="w-full text-sm">
+                      <thead class="text-xs uppercase tracking-wide text-neutral-500 border-b border-neutral-200">
+                        <tr>
+                          <th class="text-left py-2 font-medium w-[40%]">ISBN-13 / Title</th>
+                          <th class="text-right py-2 font-medium">Unit price</th>
+                          <th class="text-right py-2 font-medium w-20">Qty</th>
+                          <th class="text-right py-2 font-medium">Subtotal</th>
+                          <th class="w-8"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr class="border-b border-neutral-100">
+                          <td class="py-3 pr-3 align-top">
+                            <div class="relative">
+                              <input type="text" value="9789740" class="w-full px-3 py-2 border-2 border-accent-500 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 font-mono bg-accent-50/30">
+                              <!-- Autocomplete panel -->
+                              <div class="autocomplete-panel">
+                                <div class="px-3 py-1.5 text-[10px] uppercase tracking-wider text-neutral-500 bg-neutral-50 border-b border-neutral-200">3 results in Book Catalog</div>
+                                <div class="item" data-pick-isbn>
+                                  <i data-lucide="book" class="w-4 h-4 text-neutral-400"></i>
+                                  <div class="flex-1">
+                                    <div class="font-medium text-neutral-900">The Little Prince (Thai edition)</div>
+                                    <div class="isbn">9789740215547</div>
+                                  </div>
+                                  <div class="text-neutral-700 font-medium">฿ 245</div>
+                                </div>
+                                <div class="item">
+                                  <i data-lucide="book" class="w-4 h-4 text-neutral-400"></i>
+                                  <div class="flex-1">
+                                    <div class="font-medium text-neutral-900">Sapiens — A Brief History of Humankind</div>
+                                    <div class="isbn">9789740217312</div>
+                                  </div>
+                                  <div class="text-neutral-700 font-medium">฿ 495</div>
+                                </div>
+                                <div class="item">
+                                  <i data-lucide="book" class="w-4 h-4 text-neutral-400"></i>
+                                  <div class="flex-1">
+                                    <div class="font-medium text-neutral-900">Atomic Habits (Thai edition)</div>
+                                    <div class="isbn">9789740219842</div>
+                                  </div>
+                                  <div class="text-neutral-700 font-medium">฿ 320</div>
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="py-3 text-right text-neutral-400">—</td>
+                          <td class="py-3">
+                            <input type="number" value="1" min="1" class="w-full px-2 py-2 border border-neutral-300 rounded-md text-sm text-right">
+                          </td>
+                          <td class="py-3 text-right text-neutral-400">—</td>
+                          <td class="py-3 text-right"><button class="text-neutral-400 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+                        </tr>
+                      </tbody>
+                    </table>
+
+                    <button class="mt-2 text-sm text-accent-600 hover:text-accent-700 font-medium flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> Add line</button>
+
+                    <div class="mt-5 pt-4 border-t border-neutral-200 flex justify-end">
+                      <div class="w-72 space-y-1.5 text-sm">
+                        <div class="flex justify-between text-neutral-600"><span>Subtotal</span><span>฿ 0.00</span></div>
+                        <div class="flex justify-between text-base font-semibold text-neutral-900 pt-1.5 border-t border-neutral-200"><span>Order total</span><span>฿ 0.00</span></div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+
+                <footer class="bg-white border-t border-neutral-200 px-6 py-3 flex items-center justify-between">
+                  <div class="text-xs text-neutral-500">Press <kbd class="px-1.5 py-0.5 bg-neutral-100 border border-neutral-300 rounded text-[10px] font-mono">↓</kbd> to pick, <kbd class="px-1.5 py-0.5 bg-neutral-100 border border-neutral-300 rounded text-[10px] font-mono">Enter</kbd> to confirm</div>
+                  <div class="flex items-center gap-2">
+                    <button data-goto="inbox" class="px-4 py-2 border border-neutral-300 bg-white text-sm rounded-md text-neutral-700 hover:bg-neutral-50 font-medium">Cancel</button>
+                    <button data-goto="add-filled" class="px-4 py-2 bg-accent-600 hover:bg-accent-700 text-white text-sm rounded-md font-medium shadow-sm">Create Order</button>
+                  </div>
+                </footer>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               SCREEN 4 — Add Order — Filled, ready to create
+               ============================================================ -->
+          <section id="screen-add-filled" class="screen">
+            <div class="flex h-full">
+              <aside class="w-56 bg-white border-r border-neutral-200 flex flex-col">
+                <div class="px-4 py-4 border-b border-neutral-200 flex items-center gap-2">
+                  <div class="w-7 h-7 bg-accent-600 rounded flex items-center justify-center"><i data-lucide="book-open" class="w-4 h-4 text-white"></i></div>
+                  <div>
+                    <div class="text-sm font-bold text-neutral-900">Bookstore WMS</div>
+                    <div class="text-[10px] text-neutral-500">Supervisor Console</div>
+                  </div>
+                </div>
+                <nav class="flex-1 px-2 py-3 space-y-0.5 text-sm">
+                  <div class="app-nav-item"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</div>
+                  <div class="app-nav-item active"><i data-lucide="package" class="w-4 h-4"></i> Orders</div>
+                  <div class="app-nav-section space-y-0.5">
+                    <div class="app-nav-item">Inbox</div>
+                    <div class="app-nav-item" style="background:#eff6ff;color:#1d4ed8;font-weight:600;">+ Add Order</div>
+                  </div>
+                  <div class="app-nav-item"><i data-lucide="waves" class="w-4 h-4"></i> Waves</div>
+                  <div class="app-nav-item"><i data-lucide="hand" class="w-4 h-4"></i> Picking</div>
+                  <div class="app-nav-item"><i data-lucide="box" class="w-4 h-4"></i> Packing</div>
+                  <div class="app-nav-item"><i data-lucide="truck" class="w-4 h-4"></i> Shipping</div>
+                  <div class="app-nav-item"><i data-lucide="database" class="w-4 h-4"></i> Master Data</div>
+                </nav>
+              </aside>
+
+              <div class="flex-1 flex flex-col overflow-hidden">
+                <header class="px-6 py-4 bg-white border-b border-neutral-200 flex items-center justify-between">
+                  <div>
+                    <nav class="text-xs text-neutral-500 flex items-center gap-1">
+                      <button data-goto="inbox" class="hover:text-accent-700">Orders</button>
+                      <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                      <span>+ Add Order</span>
+                    </nav>
+                    <h1 class="text-lg font-semibold text-neutral-900 mt-0.5">Create new order</h1>
+                  </div>
+                  <div class="text-xs text-neutral-500 flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-green-600"></i>
+                    Ready to create — 3 lines validated against Book Catalog
+                  </div>
+                </header>
+
+                <div class="flex-1 overflow-y-auto px-6 py-6 pb-28">
+                  <!-- Collapsed customer & payment summaries -->
+                  <div class="grid grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white border border-neutral-200 rounded-lg p-4 flex items-center justify-between">
+                      <div>
+                        <div class="text-xs uppercase text-neutral-500 tracking-wide">Customer &amp; Shipping</div>
+                        <div class="text-sm font-semibold text-neutral-900 mt-0.5">Somchai Tanaka &middot; 081-234-5678</div>
+                        <div class="text-xs text-neutral-600 mt-0.5">42/7 Sukhumvit Soi 39, Klongton-Nuea, Watthana, Bangkok 10110</div>
+                        <div class="text-xs text-neutral-600 mt-0.5">Email: somchai.t@example.com &middot; Carrier: <span class="text-neutral-900 font-medium">Flash Express</span></div>
+                      </div>
+                      <button class="text-xs text-accent-700 hover:underline">Edit</button>
+                    </div>
+                    <div class="bg-white border border-neutral-200 rounded-lg p-4 flex items-center justify-between">
+                      <div>
+                        <div class="text-xs uppercase text-neutral-500 tracking-wide">Payment</div>
+                        <div class="text-sm font-semibold text-neutral-900 mt-0.5">Credit card</div>
+                        <div class="text-xs mt-0.5"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-50 text-green-800 text-[11px] font-medium border border-green-200"><span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>Paid</span></div>
+                      </div>
+                      <button class="text-xs text-accent-700 hover:underline">Edit</button>
+                    </div>
+                  </div>
+
+                  <section class="bg-white border border-neutral-200 rounded-lg p-5">
+                    <div class="flex items-center justify-between mb-4">
+                      <h2 class="text-sm font-semibold text-neutral-900 flex items-center gap-2"><i data-lucide="list" class="w-4 h-4 text-accent-600"></i>Order lines</h2>
+                      <div class="text-xs text-green-700 flex items-center gap-1"><i data-lucide="check" class="w-3.5 h-3.5"></i>All lines valid</div>
+                    </div>
+
+                    <table class="w-full text-sm">
+                      <thead class="text-xs uppercase tracking-wide text-neutral-500 border-b border-neutral-200">
+                        <tr>
+                          <th class="text-left py-2 font-medium w-[45%]">ISBN-13 / Title</th>
+                          <th class="text-right py-2 font-medium">Unit price</th>
+                          <th class="text-right py-2 font-medium w-20">Qty</th>
+                          <th class="text-right py-2 font-medium">Subtotal</th>
+                          <th class="w-8"></th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-neutral-100">
+                        <tr>
+                          <td class="py-3 pr-3">
+                            <div class="flex items-center gap-3">
+                              <div class="w-10 h-12 bg-gradient-to-br from-amber-200 to-amber-400 rounded shadow-sm flex items-center justify-center text-amber-800"><i data-lucide="book" class="w-4 h-4"></i></div>
+                              <div>
+                                <div class="font-medium text-neutral-900 text-sm">The Little Prince (Thai edition)</div>
+                                <div class="font-mono text-xs text-neutral-500">9789740215547</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="py-3 text-right text-neutral-700">฿ 245.00</td>
+                          <td class="py-3"><input type="number" value="2" min="1" class="w-16 px-2 py-1.5 border border-neutral-300 rounded-md text-sm text-right"></td>
+                          <td class="py-3 text-right font-medium text-neutral-900">฿ 490.00</td>
+                          <td class="py-3 text-right"><button class="text-neutral-400 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+                        </tr>
+                        <tr>
+                          <td class="py-3 pr-3">
+                            <div class="flex items-center gap-3">
+                              <div class="w-10 h-12 bg-gradient-to-br from-rose-200 to-rose-400 rounded shadow-sm flex items-center justify-center text-rose-800"><i data-lucide="book" class="w-4 h-4"></i></div>
+                              <div>
+                                <div class="font-medium text-neutral-900 text-sm">Sapiens — A Brief History of Humankind</div>
+                                <div class="font-mono text-xs text-neutral-500">9789740217312</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="py-3 text-right text-neutral-700">฿ 495.00</td>
+                          <td class="py-3"><input type="number" value="1" min="1" class="w-16 px-2 py-1.5 border border-neutral-300 rounded-md text-sm text-right"></td>
+                          <td class="py-3 text-right font-medium text-neutral-900">฿ 495.00</td>
+                          <td class="py-3 text-right"><button class="text-neutral-400 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+                        </tr>
+                        <tr>
+                          <td class="py-3 pr-3">
+                            <div class="flex items-center gap-3">
+                              <div class="w-10 h-12 bg-gradient-to-br from-sky-200 to-sky-400 rounded shadow-sm flex items-center justify-center text-sky-800"><i data-lucide="book" class="w-4 h-4"></i></div>
+                              <div>
+                                <div class="font-medium text-neutral-900 text-sm">Atomic Habits (Thai edition)</div>
+                                <div class="font-mono text-xs text-neutral-500">9789740219842</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="py-3 text-right text-neutral-700">฿ 320.00</td>
+                          <td class="py-3"><input type="number" value="1" min="1" class="w-16 px-2 py-1.5 border border-neutral-300 rounded-md text-sm text-right"></td>
+                          <td class="py-3 text-right font-medium text-neutral-900">฿ 320.00</td>
+                          <td class="py-3 text-right"><button class="text-neutral-400 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+                        </tr>
+                      </tbody>
+                    </table>
+
+                    <button class="mt-3 text-sm text-accent-600 hover:text-accent-700 font-medium flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> Add line</button>
+
+                    <div class="mt-5 pt-4 border-t border-neutral-200 flex justify-end">
+                      <div class="w-72 space-y-1.5 text-sm">
+                        <div class="flex justify-between text-neutral-600"><span>Subtotal (4 books)</span><span>฿ 1,305.00</span></div>
+                        <div class="flex justify-between text-neutral-600"><span>Shipping (Flash, est.)</span><span>฿ 45.00</span></div>
+                        <div class="flex justify-between text-base font-semibold text-neutral-900 pt-1.5 border-t border-neutral-200"><span>Order total</span><span>฿ 1,350.00</span></div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+
+                <footer class="bg-white border-t border-neutral-200 px-6 py-3 flex items-center justify-between">
+                  <div class="text-xs text-neutral-500 flex items-center gap-2">
+                    <i data-lucide="user-circle" class="w-4 h-4"></i>
+                    Created by <span class="font-medium text-neutral-700">Pranee S. (admin)</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button data-goto="inbox" class="px-4 py-2 border border-neutral-300 bg-white text-sm rounded-md text-neutral-700 hover:bg-neutral-50 font-medium">Cancel</button>
+                    <button data-goto="success" class="px-5 py-2 bg-accent-600 hover:bg-accent-700 text-white text-sm rounded-md font-medium shadow-sm flex items-center gap-2">
+                      <i data-lucide="check" class="w-4 h-4"></i> Create Order
+                    </button>
+                  </div>
+                </footer>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               SCREEN 5 — Validation errors
+               ============================================================ -->
+          <section id="screen-add-validation" class="screen">
+            <div class="flex h-full">
+              <aside class="w-56 bg-white border-r border-neutral-200 flex flex-col">
+                <div class="px-4 py-4 border-b border-neutral-200 flex items-center gap-2">
+                  <div class="w-7 h-7 bg-accent-600 rounded flex items-center justify-center"><i data-lucide="book-open" class="w-4 h-4 text-white"></i></div>
+                  <div>
+                    <div class="text-sm font-bold text-neutral-900">Bookstore WMS</div>
+                    <div class="text-[10px] text-neutral-500">Supervisor Console</div>
+                  </div>
+                </div>
+                <nav class="flex-1 px-2 py-3 space-y-0.5 text-sm">
+                  <div class="app-nav-item"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</div>
+                  <div class="app-nav-item active"><i data-lucide="package" class="w-4 h-4"></i> Orders</div>
+                  <div class="app-nav-section space-y-0.5">
+                    <div class="app-nav-item">Inbox</div>
+                    <div class="app-nav-item" style="background:#eff6ff;color:#1d4ed8;font-weight:600;">+ Add Order</div>
+                  </div>
+                  <div class="app-nav-item"><i data-lucide="waves" class="w-4 h-4"></i> Waves</div>
+                  <div class="app-nav-item"><i data-lucide="hand" class="w-4 h-4"></i> Picking</div>
+                  <div class="app-nav-item"><i data-lucide="box" class="w-4 h-4"></i> Packing</div>
+                  <div class="app-nav-item"><i data-lucide="truck" class="w-4 h-4"></i> Shipping</div>
+                  <div class="app-nav-item"><i data-lucide="database" class="w-4 h-4"></i> Master Data</div>
+                </nav>
+              </aside>
+
+              <div class="flex-1 flex flex-col overflow-hidden">
+                <header class="px-6 py-4 bg-white border-b border-neutral-200 flex items-center justify-between">
+                  <div>
+                    <nav class="text-xs text-neutral-500 flex items-center gap-1">
+                      <button data-goto="inbox" class="hover:text-accent-700">Orders</button>
+                      <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                      <span>+ Add Order</span>
+                    </nav>
+                    <h1 class="text-lg font-semibold text-neutral-900 mt-0.5">Create new order</h1>
+                  </div>
+                </header>
+
+                <!-- Error banner -->
+                <div class="mx-6 mt-4 bg-red-50 border border-red-200 rounded-md p-3 flex items-start gap-3">
+                  <i data-lucide="alert-circle" class="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5"></i>
+                  <div class="flex-1">
+                    <div class="text-sm font-semibold text-red-900">Can't create order — 4 fields need attention</div>
+                    <div class="text-xs text-red-700 mt-1">Phone, carrier, payment status are required, and at least one valid order line with qty ≥ 1.</div>
+                  </div>
+                  <button class="text-red-400 hover:text-red-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto px-6 py-4 pb-28">
+                  <div class="grid grid-cols-2 gap-6 mb-6">
+                    <section class="bg-white border border-neutral-200 rounded-lg p-5">
+                      <h2 class="text-sm font-semibold text-neutral-900 mb-4 flex items-center gap-2"><i data-lucide="user" class="w-4 h-4 text-accent-600"></i>Customer &amp; Shipping</h2>
+                      <div class="space-y-3">
+                        <div>
+                          <label class="block text-xs font-medium text-neutral-700 mb-1">Customer name <span class="text-red-500">*</span></label>
+                          <input type="text" value="Somchai Tanaka" class="w-full px-3 py-2 border border-neutral-300 rounded-md text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                          <div class="field-error">
+                            <label class="block text-xs font-medium text-neutral-700 mb-1">Phone <span class="text-red-500">*</span></label>
+                            <input type="tel" value="" placeholder="08x-xxx-xxxx" class="w-full px-3 py-2 border border-neutral-300 rounded-md text-sm">
+                            <div class="error-msg flex items-center gap-1"><i data-lucide="alert-circle" class="w-3 h-3"></i>Phone is required</div>
+                          </div>
+                          <div>
+                            <label class="block text-xs font-medium text-neutral-700 mb-1">Email</label>
+                            <input type="email" value="somchai.t@example.com" class="w-full px-3 py-2 border border-neutral-300 rounded-md text-sm">
+                          </div>
+                        </div>
+                        <div>
+                          <label class="block text-xs font-medium text-neutral-700 mb-1">Shipping address <span class="text-red-500">*</span></label>
+                          <textarea rows="3" class="w-full px-3 py-2 border border-neutral-300 rounded-md text-sm">42/7 Sukhumvit Soi 39, Klongton-Nuea, Watthana, Bangkok 10110</textarea>
+                        </div>
+                        <div class="field-error">
+                          <label class="block text-xs font-medium text-neutral-700 mb-1">Carrier <span class="text-red-500">*</span></label>
+                          <select class="w-full px-3 py-2 border border-neutral-300 rounded-md text-sm bg-white">
+                            <option value="">Select carrier…</option>
+                            <option>Flash Express</option>
+                          </select>
+                          <div class="error-msg flex items-center gap-1"><i data-lucide="alert-circle" class="w-3 h-3"></i>Select a carrier from the seeded list</div>
+                        </div>
+                      </div>
+                    </section>
+
+                    <section class="bg-white border border-neutral-200 rounded-lg p-5">
+                      <h2 class="text-sm font-semibold text-neutral-900 mb-4 flex items-center gap-2"><i data-lucide="credit-card" class="w-4 h-4 text-accent-600"></i>Payment</h2>
+                      <div class="space-y-3">
+                        <div>
+                          <label class="block text-xs font-medium text-neutral-700 mb-1">Payment method <span class="text-red-500">*</span></label>
+                          <select class="w-full px-3 py-2 border border-neutral-300 rounded-md text-sm bg-white">
+                            <option>Credit card</option>
+                          </select>
+                        </div>
+                        <div class="field-error">
+                          <label class="block text-xs font-medium text-neutral-700 mb-1">Payment status <span class="text-red-500">*</span></label>
+                          <div class="grid grid-cols-2 gap-2">
+                            <label class="flex items-center gap-2 px-3 py-2 border border-red-300 bg-red-50 rounded-md cursor-pointer text-sm">
+                              <input type="radio" name="paystatus-err"><span><span class="w-1.5 h-1.5 inline-block rounded-full bg-green-500"></span> Paid</span>
+                            </label>
+                            <label class="flex items-center gap-2 px-3 py-2 border border-red-300 bg-red-50 rounded-md cursor-pointer text-sm">
+                              <input type="radio" name="paystatus-err"><span><span class="w-1.5 h-1.5 inline-block rounded-full bg-amber-500"></span> COD</span>
+                            </label>
+                          </div>
+                          <div class="error-msg flex items-center gap-1"><i data-lucide="alert-circle" class="w-3 h-3"></i>Select payment status</div>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+
+                  <section class="bg-white border border-neutral-200 rounded-lg p-5">
+                    <div class="flex items-center justify-between mb-4">
+                      <h2 class="text-sm font-semibold text-neutral-900 flex items-center gap-2"><i data-lucide="list" class="w-4 h-4 text-accent-600"></i>Order lines</h2>
+                    </div>
+
+                    <table class="w-full text-sm">
+                      <thead class="text-xs uppercase tracking-wide text-neutral-500 border-b border-neutral-200">
+                        <tr>
+                          <th class="text-left py-2 font-medium w-[45%]">ISBN-13 / Title</th>
+                          <th class="text-right py-2 font-medium">Unit price</th>
+                          <th class="text-right py-2 font-medium w-20">Qty</th>
+                          <th class="text-right py-2 font-medium">Subtotal</th>
+                          <th class="w-8"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr class="border-b border-neutral-100">
+                          <td class="py-3 pr-3">
+                            <div class="flex items-center gap-3">
+                              <div class="w-10 h-12 bg-gradient-to-br from-amber-200 to-amber-400 rounded shadow-sm flex items-center justify-center text-amber-800"><i data-lucide="book" class="w-4 h-4"></i></div>
+                              <div>
+                                <div class="font-medium text-neutral-900 text-sm">The Little Prince (Thai edition)</div>
+                                <div class="font-mono text-xs text-neutral-500">9789740215547</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="py-3 text-right text-neutral-700">฿ 245.00</td>
+                          <td class="py-3 field-error">
+                            <input type="number" value="0" min="1" class="w-16 px-2 py-1.5 border border-neutral-300 rounded-md text-sm text-right">
+                            <div class="error-msg flex items-center gap-1"><i data-lucide="alert-circle" class="w-3 h-3"></i>Qty ≥ 1</div>
+                          </td>
+                          <td class="py-3 text-right text-neutral-400">—</td>
+                          <td class="py-3 text-right"><button class="text-neutral-400 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <button class="mt-2 text-sm text-accent-600 hover:text-accent-700 font-medium flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> Add line</button>
+                  </section>
+                </div>
+
+                <footer class="bg-white border-t border-neutral-200 px-6 py-3 flex items-center justify-between">
+                  <div class="text-xs text-red-700 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i>4 fields need attention</div>
+                  <div class="flex items-center gap-2">
+                    <button data-goto="inbox" class="px-4 py-2 border border-neutral-300 bg-white text-sm rounded-md text-neutral-700 hover:bg-neutral-50 font-medium">Cancel</button>
+                    <button data-goto="add-filled" class="px-4 py-2 bg-accent-600 hover:bg-accent-700 text-white text-sm rounded-md font-medium shadow-sm">Create Order</button>
+                  </div>
+                </footer>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               SCREEN 6 — ISBN not found error
+               ============================================================ -->
+          <section id="screen-add-isbn-notfound" class="screen">
+            <div class="flex h-full">
+              <aside class="w-56 bg-white border-r border-neutral-200 flex flex-col">
+                <div class="px-4 py-4 border-b border-neutral-200 flex items-center gap-2">
+                  <div class="w-7 h-7 bg-accent-600 rounded flex items-center justify-center"><i data-lucide="book-open" class="w-4 h-4 text-white"></i></div>
+                  <div>
+                    <div class="text-sm font-bold text-neutral-900">Bookstore WMS</div>
+                    <div class="text-[10px] text-neutral-500">Supervisor Console</div>
+                  </div>
+                </div>
+                <nav class="flex-1 px-2 py-3 space-y-0.5 text-sm">
+                  <div class="app-nav-item"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</div>
+                  <div class="app-nav-item active"><i data-lucide="package" class="w-4 h-4"></i> Orders</div>
+                  <div class="app-nav-section space-y-0.5">
+                    <div class="app-nav-item">Inbox</div>
+                    <div class="app-nav-item" style="background:#eff6ff;color:#1d4ed8;font-weight:600;">+ Add Order</div>
+                  </div>
+                  <div class="app-nav-item"><i data-lucide="waves" class="w-4 h-4"></i> Waves</div>
+                  <div class="app-nav-item"><i data-lucide="hand" class="w-4 h-4"></i> Picking</div>
+                  <div class="app-nav-item"><i data-lucide="box" class="w-4 h-4"></i> Packing</div>
+                  <div class="app-nav-item"><i data-lucide="truck" class="w-4 h-4"></i> Shipping</div>
+                  <div class="app-nav-item"><i data-lucide="database" class="w-4 h-4"></i> Master Data</div>
+                </nav>
+              </aside>
+
+              <div class="flex-1 flex flex-col overflow-hidden">
+                <header class="px-6 py-4 bg-white border-b border-neutral-200 flex items-center justify-between">
+                  <div>
+                    <nav class="text-xs text-neutral-500 flex items-center gap-1">
+                      <button data-goto="inbox" class="hover:text-accent-700">Orders</button>
+                      <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                      <span>+ Add Order</span>
+                    </nav>
+                    <h1 class="text-lg font-semibold text-neutral-900 mt-0.5">Create new order</h1>
+                  </div>
+                </header>
+
+                <div class="flex-1 overflow-y-auto px-6 py-6 pb-28">
+                  <div class="grid grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white border border-neutral-200 rounded-lg p-4 flex items-center justify-between">
+                      <div>
+                        <div class="text-xs uppercase text-neutral-500 tracking-wide">Customer &amp; Shipping</div>
+                        <div class="text-sm font-semibold text-neutral-900 mt-0.5">Somchai Tanaka &middot; 081-234-5678</div>
+                        <div class="text-xs text-neutral-600 mt-0.5">Bangkok 10110 &middot; Flash Express</div>
+                      </div>
+                      <button class="text-xs text-accent-700 hover:underline">Edit</button>
+                    </div>
+                    <div class="bg-white border border-neutral-200 rounded-lg p-4 flex items-center justify-between">
+                      <div>
+                        <div class="text-xs uppercase text-neutral-500 tracking-wide">Payment</div>
+                        <div class="text-sm font-semibold text-neutral-900 mt-0.5">Credit card &middot; <span class="text-green-700">Paid</span></div>
+                      </div>
+                      <button class="text-xs text-accent-700 hover:underline">Edit</button>
+                    </div>
+                  </div>
+
+                  <section class="bg-white border border-neutral-200 rounded-lg p-5">
+                    <div class="flex items-center justify-between mb-4">
+                      <h2 class="text-sm font-semibold text-neutral-900 flex items-center gap-2"><i data-lucide="list" class="w-4 h-4 text-accent-600"></i>Order lines</h2>
+                    </div>
+
+                    <table class="w-full text-sm">
+                      <thead class="text-xs uppercase tracking-wide text-neutral-500 border-b border-neutral-200">
+                        <tr>
+                          <th class="text-left py-2 font-medium w-[45%]">ISBN-13 / Title</th>
+                          <th class="text-right py-2 font-medium">Unit price</th>
+                          <th class="text-right py-2 font-medium w-20">Qty</th>
+                          <th class="text-right py-2 font-medium">Subtotal</th>
+                          <th class="w-8"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr class="border-b border-neutral-100">
+                          <td class="py-3 pr-3">
+                            <div class="flex items-center gap-3">
+                              <div class="w-10 h-12 bg-gradient-to-br from-amber-200 to-amber-400 rounded shadow-sm flex items-center justify-center text-amber-800"><i data-lucide="book" class="w-4 h-4"></i></div>
+                              <div>
+                                <div class="font-medium text-neutral-900 text-sm">The Little Prince (Thai edition)</div>
+                                <div class="font-mono text-xs text-neutral-500">9789740215547</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="py-3 text-right text-neutral-700">฿ 245.00</td>
+                          <td class="py-3"><input type="number" value="2" min="1" class="w-16 px-2 py-1.5 border border-neutral-300 rounded-md text-sm text-right"></td>
+                          <td class="py-3 text-right font-medium text-neutral-900">฿ 490.00</td>
+                          <td class="py-3 text-right"><button class="text-neutral-400 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+                        </tr>
+                        <!-- Bad line -->
+                        <tr class="border-b border-neutral-100 bg-red-50/40">
+                          <td class="py-3 pr-3 field-error">
+                            <div class="flex items-center gap-3">
+                              <div class="w-10 h-12 bg-red-100 border border-red-200 rounded flex items-center justify-center text-red-500"><i data-lucide="x" class="w-4 h-4"></i></div>
+                              <div class="flex-1">
+                                <input type="text" value="9789999999999" class="w-full px-2 py-1.5 border border-red-300 bg-red-50 rounded-md text-sm font-mono">
+                                <div class="error-msg flex items-center gap-1 mt-1"><i data-lucide="alert-circle" class="w-3 h-3"></i>ISBN not found in catalog. <button class="underline text-red-700 hover:text-red-900 ml-1">Search Books →</button></div>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="py-3 text-right text-neutral-400">—</td>
+                          <td class="py-3"><input type="number" value="1" min="1" class="w-16 px-2 py-1.5 border border-neutral-300 rounded-md text-sm text-right" disabled></td>
+                          <td class="py-3 text-right text-neutral-400">—</td>
+                          <td class="py-3 text-right"><button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <button class="mt-2 text-sm text-accent-600 hover:text-accent-700 font-medium flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> Add line</button>
+
+                    <div class="mt-5 pt-4 border-t border-neutral-200 flex justify-end">
+                      <div class="w-72 space-y-1.5 text-sm">
+                        <div class="flex justify-between text-neutral-600"><span>Subtotal (1 valid line)</span><span>฿ 490.00</span></div>
+                        <div class="flex justify-between text-base font-semibold text-neutral-900 pt-1.5 border-t border-neutral-200"><span>Order total</span><span>฿ 490.00</span></div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+
+                <footer class="bg-white border-t border-neutral-200 px-6 py-3 flex items-center justify-between">
+                  <div class="text-xs text-red-700 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i>1 line has an invalid ISBN</div>
+                  <div class="flex items-center gap-2">
+                    <button data-goto="inbox" class="px-4 py-2 border border-neutral-300 bg-white text-sm rounded-md text-neutral-700 hover:bg-neutral-50 font-medium">Cancel</button>
+                    <button class="px-4 py-2 bg-neutral-300 cursor-not-allowed text-white text-sm rounded-md font-medium" disabled>Create Order</button>
+                  </div>
+                </footer>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               SCREEN 7 — Order Created success (back to Inbox + toast)
+               ============================================================ -->
+          <section id="screen-success" class="screen">
+            <div class="flex h-full relative">
+              <aside class="w-56 bg-white border-r border-neutral-200 flex flex-col">
+                <div class="px-4 py-4 border-b border-neutral-200 flex items-center gap-2">
+                  <div class="w-7 h-7 bg-accent-600 rounded flex items-center justify-center"><i data-lucide="book-open" class="w-4 h-4 text-white"></i></div>
+                  <div>
+                    <div class="text-sm font-bold text-neutral-900">Bookstore WMS</div>
+                    <div class="text-[10px] text-neutral-500">Supervisor Console</div>
+                  </div>
+                </div>
+                <nav class="flex-1 px-2 py-3 space-y-0.5 text-sm">
+                  <div class="app-nav-item"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</div>
+                  <div class="app-nav-item active"><i data-lucide="package" class="w-4 h-4"></i> Orders</div>
+                  <div class="app-nav-section space-y-0.5">
+                    <div class="app-nav-item" style="background:#eff6ff;color:#1d4ed8;font-weight:600">Inbox</div>
+                    <div class="app-nav-item">Order Detail</div>
+                  </div>
+                  <div class="app-nav-item"><i data-lucide="waves" class="w-4 h-4"></i> Waves</div>
+                  <div class="app-nav-item"><i data-lucide="hand" class="w-4 h-4"></i> Picking</div>
+                  <div class="app-nav-item"><i data-lucide="box" class="w-4 h-4"></i> Packing</div>
+                  <div class="app-nav-item"><i data-lucide="truck" class="w-4 h-4"></i> Shipping</div>
+                  <div class="app-nav-item"><i data-lucide="database" class="w-4 h-4"></i> Master Data</div>
+                </nav>
+              </aside>
+
+              <div class="flex-1 flex flex-col overflow-hidden">
+                <header class="px-6 py-4 bg-white border-b border-neutral-200 flex items-center justify-between">
+                  <div>
+                    <div class="text-xs text-neutral-500">Orders</div>
+                    <h1 class="text-lg font-semibold text-neutral-900">Inbox</h1>
+                  </div>
+                  <button data-goto="add-empty" class="px-3 py-2 bg-accent-600 hover:bg-accent-700 text-white text-sm rounded-md flex items-center gap-1.5 font-medium shadow-sm">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Add Order
+                  </button>
+                </header>
+
+                <div class="px-6 py-3 bg-white border-b border-neutral-200 flex items-center gap-2 text-xs">
+                  <span class="text-neutral-500">Status:</span>
+                  <button class="px-2 py-1 rounded bg-neutral-900 text-white font-medium">All</button>
+                  <button class="px-2 py-1 rounded hover:bg-neutral-100 text-neutral-700">Released</button>
+                  <button class="px-2 py-1 rounded hover:bg-neutral-100 text-neutral-700">Picking</button>
+                  <button class="px-2 py-1 rounded hover:bg-neutral-100 text-neutral-700">Packed</button>
+                  <button class="px-2 py-1 rounded hover:bg-neutral-100 text-neutral-700">Shipped</button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto px-6 py-4">
+                  <div class="bg-white border border-neutral-200 rounded-lg overflow-hidden">
+                    <table class="w-full text-sm">
+                      <thead class="bg-neutral-50 border-b border-neutral-200 text-neutral-600 text-xs uppercase tracking-wide">
+                        <tr>
+                          <th class="text-left px-4 py-2.5 font-medium">Order #</th>
+                          <th class="text-left px-4 py-2.5 font-medium">Customer</th>
+                          <th class="text-right px-4 py-2.5 font-medium">Lines</th>
+                          <th class="text-left px-4 py-2.5 font-medium">Status</th>
+                          <th class="text-left px-4 py-2.5 font-medium">Released At</th>
+                          <th class="text-left px-4 py-2.5 font-medium">Wave</th>
+                          <th class="text-right px-4 py-2.5 font-medium">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-neutral-100">
+                        <!-- NEW row, highlighted -->
+                        <tr class="bg-green-50/60 ring-2 ring-green-200 ring-inset">
+                          <td class="px-4 py-3 font-medium text-accent-700">ORD-20260531-0043</td>
+                          <td class="px-4 py-3 text-neutral-700">Somchai Tanaka</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">3</td>
+                          <td class="px-4 py-3"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 text-xs font-medium border border-blue-200"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Released</span></td>
+                          <td class="px-4 py-3 text-neutral-700"><span class="font-medium">just now</span> &middot; 31 May 2026, 09:18</td>
+                          <td class="px-4 py-3 text-neutral-400">— eligible for next wave</td>
+                          <td class="px-4 py-3 text-right font-medium text-neutral-900">฿ 1,350</td>
+                        </tr>
+                        <tr class="hover:bg-neutral-50 cursor-pointer">
+                          <td class="px-4 py-3 font-medium text-accent-700">ORD-20260531-0042</td>
+                          <td class="px-4 py-3 text-neutral-700">Somchai Tanaka</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">3</td>
+                          <td class="px-4 py-3"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-xs font-medium border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Picking</span></td>
+                          <td class="px-4 py-3 text-neutral-600">31 May 2026, 09:14</td>
+                          <td class="px-4 py-3 text-accent-700">W-2026-0531-A</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">฿ 1,240</td>
+                        </tr>
+                        <tr class="hover:bg-neutral-50 cursor-pointer">
+                          <td class="px-4 py-3 font-medium text-accent-700">ORD-20260531-0041</td>
+                          <td class="px-4 py-3 text-neutral-700">Areeya Chaiwong</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">1</td>
+                          <td class="px-4 py-3"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 text-xs font-medium border border-blue-200"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Released</span></td>
+                          <td class="px-4 py-3 text-neutral-600">31 May 2026, 09:02</td>
+                          <td class="px-4 py-3 text-neutral-400">—</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">฿ 395</td>
+                        </tr>
+                        <tr class="hover:bg-neutral-50 cursor-pointer">
+                          <td class="px-4 py-3 font-medium text-accent-700">ORD-20260531-0040</td>
+                          <td class="px-4 py-3 text-neutral-700">Nattawat Phongphan</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">5</td>
+                          <td class="px-4 py-3"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-50 text-green-800 text-xs font-medium border border-green-200"><span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>Packed</span></td>
+                          <td class="px-4 py-3 text-neutral-600">31 May 2026, 08:48</td>
+                          <td class="px-4 py-3 text-accent-700">W-2026-0531-A</td>
+                          <td class="px-4 py-3 text-right text-neutral-700">฿ 2,180</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Success toast -->
+                <div class="toast">
+                  <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                  <div>
+                    <div>Order <span class="font-mono font-semibold">ORD-20260531-0043</span> created</div>
+                    <div class="text-[11px] font-normal opacity-80">Released &middot; eligible for next Wave Builder run</div>
+                  </div>
+                  <button class="ml-3 text-white/80 hover:text-white text-xs underline">View</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- Screen metadata strip -->
+      <div id="screen-meta" class="mt-5 max-w-2xl text-center">
+        <div class="text-sm font-semibold text-neutral-800" id="meta-name">Orders Inbox</div>
+        <div class="text-xs text-neutral-500 mt-1" id="meta-goal">Goal: Confirm orders are released and ready for the next wave.</div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    const SCREEN_META = {
+      'inbox':              { name: 'Orders Inbox',                 goal: "Confirm orders are released and ready for the next wave. The Admin-only '+ Add Order' is the entry point for Method 2.", url: 'supervisor.bookstore.local/orders' },
+      'add-empty':          { name: 'Add Order — Empty form',       goal: 'Capture customer, shipping, payment, and order lines from scratch.', url: 'supervisor.bookstore.local/orders/new' },
+      'add-autocomplete':   { name: 'Add Order — ISBN autocomplete',goal: "Help admin find the right book quickly without leaving the form (auto-fill title & price).", url: 'supervisor.bookstore.local/orders/new' },
+      'add-filled':         { name: 'Add Order — Ready to create',  goal: 'Let the admin review the assembled order and commit it with one click.', url: 'supervisor.bookstore.local/orders/new' },
+      'add-validation':     { name: 'Add Order — Validation errors',goal: "Tell the admin exactly which fields need attention before save can succeed.", url: 'supervisor.bookstore.local/orders/new' },
+      'add-isbn-notfound':  { name: 'Add Order — ISBN not found',   goal: 'Block a bad line cleanly without losing the rest of the form.', url: 'supervisor.bookstore.local/orders/new' },
+      'success':            { name: 'Order Created — Success',      goal: 'Confirm the order was persisted in released status and surface it in the inbox.', url: 'supervisor.bookstore.local/orders' },
+    };
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('screen-' + id);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.screen-link').forEach(b => {
+        b.classList.toggle('bg-neutral-800', b.dataset.goto === id);
+      });
+
+      const meta = SCREEN_META[id];
+      if (meta) {
+        document.getElementById('meta-name').textContent = meta.name;
+        document.getElementById('meta-goal').textContent = 'Goal: ' + meta.goal;
+        document.getElementById('url-bar').textContent = meta.url;
+      }
+
+      const area = document.getElementById('screen-area');
+      if (area) area.scrollTop = 0;
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-goto]');
+      if (target) {
+        e.preventDefault();
+        showScreen(target.dataset.goto);
+      }
+    });
+
+    if (window.lucide) lucide.createIcons();
+    showScreen('inbox');
+  </script>
+</body>
+</html>

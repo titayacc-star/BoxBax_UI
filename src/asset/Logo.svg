@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <defs>
+    <!-- Modern vibrant gradients -->
+    <linearGradient id="gradTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF8A00" />
+      <stop offset="100%" stop-color="#FF5C00" />
+    </linearGradient>
+    <linearGradient id="gradLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF5C00" />
+      <stop offset="100%" stop-color="#DF4E00" />
+    </linearGradient>
+    <linearGradient id="gradRight" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DF4E00" />
+      <stop offset="100%" stop-color="#9C3200" />
+    </linearGradient>
+    
+    <linearGradient id="gradTopBack" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F0FF" />
+      <stop offset="100%" stop-color="#00A3FF" />
+    </linearGradient>
+    <linearGradient id="gradLeftBack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00A3FF" />
+      <stop offset="100%" stop-color="#0072B5" />
+    </linearGradient>
+    <linearGradient id="gradRightBack" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0072B5" />
+      <stop offset="100%" stop-color="#004D7C" />
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(10, 3)">
+    <!-- Background Box (Bax) - Blue/Teal Theme -->
+    <g transform="translate(15, -12)">
+      <!-- Top Face -->
+      <polygon points="35,20 60,32 35,44 10,32" fill="url(#gradTopBack)" opacity="0.85" />
+      <!-- Left Face -->
+      <polygon points="10,32 35,44 35,74 10,62" fill="url(#gradLeftBack)" opacity="0.85" />
+      <!-- Right Face -->
+      <polygon points="35,44 60,32 60,62 35,74" fill="url(#gradRightBack)" opacity="0.85" />
+    </g>
+
+    <!-- Foreground Box (Box) - Orange/Coral Theme -->
+    <g transform="translate(-5, 12)">
+      <!-- Top Face -->
+      <polygon points="35,20 60,32 35,44 10,32" fill="url(#gradTop)" />
+      <!-- Left Face -->
+      <polygon points="10,32 35,44 35,74 10,62" fill="url(#gradLeft)" />
+      <!-- Right Face -->
+      <polygon points="35,44 60,32 60,62 35,74" fill="url(#gradRight)" />
+      
+      <!-- Dynamic Cutout/Arrow on Top Face representing motion/shipping -->
+      <polyline points="25,32 35,37 45,32" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
+    </g>
+  </g>
+</svg>
